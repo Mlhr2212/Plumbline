@@ -57,7 +57,7 @@ export default async function SettingsPage() {
       )}
 
       <Section title="Access">
-        <div className="flex items-center justify-between gap-4 text-[12px]">
+        <div className="flex items-center justify-between gap-4 text-[13px]">
           <p className="text-muted">
             {signedIn
               ? "Signed in. You can act on incidents."
@@ -65,17 +65,14 @@ export default async function SettingsPage() {
           </p>
           {signedIn ? (
             <form method="post" action="/api/logout">
-              <button
-                type="submit"
-                className="rounded-md border border-border px-3 py-1.5 text-muted transition-colors hover:text-text"
-              >
+              <button type="submit" className="btn btn-quiet">
                 Sign out
               </button>
             </form>
           ) : (
             <Link
               href="/login?next=/settings"
-              className="shrink-0 rounded-md bg-accent px-3 py-1.5 font-medium text-white transition-colors hover:bg-accent/90"
+              className="btn btn-primary shrink-0"
             >
               Sign in
             </Link>

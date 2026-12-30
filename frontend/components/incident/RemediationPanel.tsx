@@ -206,7 +206,7 @@ export default function RemediationPanel({
           {!signedIn ? (
             <Link
               href={`/login?next=/drifts/${drift.id}`}
-              className="block w-full rounded-md bg-accent px-3 py-2 text-center text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+              className="btn btn-primary w-full"
             >
               Sign in to request reconciliation
             </Link>
