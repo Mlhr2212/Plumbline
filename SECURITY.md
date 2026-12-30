@@ -7,8 +7,13 @@ this before relying on it or reporting issues.
 
 - The reference deployment runs the API and UI on a single public EC2
   instance over **plain HTTP** — no TLS, no auth on read endpoints.
-- The UI's server-side proxy attaches `x-api-key` for mutation endpoints;
-  the key lives only in instance env files and SSM SecureString parameters.
+- Acting on incidents from the UI needs a sign-in: one shared operator
+  password, exchanged for a signed 12-hour cookie. Over plain HTTP the password
+  and cookie can be read in transit, so put TLS in front for anything real.
+- The UI port is closed by default (`frontend_ingress_cidr`). The API port is
+  open so GitHub-hosted runners can post scans.
+- For signed-in operators, the UI's server-side proxy attaches `x-api-key` for
+  mutation endpoints; the key lives only in instance env files and SSM SecureString parameters.
 - Drift attribution data may contain real CloudTrail metadata. The UI
   redacts source IPs server-side (`a.b.x.x`) before rendering; the raw API
   does not.

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
   Copy,
   EyeOff,
   Link2,
+  LogIn,
   MoreHorizontal,
   ShieldCheck,
   Wrench,
@@ -17,10 +19,12 @@ import type { DriftStatus } from "@/lib/types";
 export default function IncidentActions({
   driftId,
   status,
+  signedIn,
   onOpenRemediation,
 }: {
   driftId: string;
   status: DriftStatus;
+  signedIn: boolean;
   onOpenRemediation: () => void;
 }) {
   const router = useRouter();
@@ -117,7 +121,15 @@ export default function IncidentActions({
         </button>
         {menu && (
           <div className="absolute right-0 top-full z-30 mt-1 w-[210px] rounded-md border border-border-strong bg-elevated py-1 shadow-xl">
-            {status === "OPEN" && (
+            {actionable && !signedIn && (
+              <Link
+                href={`/login?next=/drifts/${driftId}`}
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+              >
+                <LogIn size={13} /> Sign in to act
+              </Link>
+            )}
+            {signedIn && status === "OPEN" && (
               <button
                 onClick={() => act("acknowledge")}
                 disabled={busy !== null}
@@ -126,7 +138,7 @@ export default function IncidentActions({
                 <ShieldCheck size={13} /> Mark investigating
               </button>
             )}
-            {actionable && (
+            {signedIn && actionable && (
               <>
                 <button
                   onClick={() => act("accept")}

@@ -34,6 +34,7 @@ export default function IncidentView({
   deps,
   prevId,
   nextId,
+  signedIn,
 }: {
   event: DriftEvent;
   timeline: TimelineEvent[];
@@ -41,6 +42,7 @@ export default function IncidentView({
   deps: DependencySummary | null;
   prevId: string | null;
   nextId: string | null;
+  signedIn: boolean;
 }) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [remOpen, setRemOpen] = useState(false);
@@ -131,6 +133,7 @@ export default function IncidentView({
           <IncidentActions
             driftId={event.id}
             status={event.status}
+            signedIn={signedIn}
             onOpenRemediation={() => setRemOpen(true)}
           />
         </div>
@@ -232,6 +235,7 @@ export default function IncidentView({
         <RemediationPanel
           drift={event}
           preview={preview}
+          signedIn={signedIn}
           onClose={() => setRemOpen(false)}
         />
       )}

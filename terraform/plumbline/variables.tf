@@ -46,15 +46,15 @@ variable "api_instance_type" {
 }
 
 variable "api_ingress_cidr" {
-  description = "CIDR allowed to reach the API on port 8000. Default is open for the portfolio demo — restrict to your IP/VPN for anything real."
+  description = "CIDR allowed to reach the API on port 8000. Default is open because GitHub-hosted runners post scans here from changing IPs; reads on this port need no key, so restrict it if your scans come from a fixed address."
   type        = string
   default     = "0.0.0.0/0"
 }
 
 variable "frontend_ingress_cidr" {
-  description = "CIDR allowed to reach the UI on port 3000. Default is open for the portfolio demo — restrict for anything real."
+  description = "CIDR allowed to reach the UI on port 3000, e.g. your own IP as 203.0.113.7/32. Empty (default) = no rule, so nobody can reach the UI."
   type        = string
-  default     = "0.0.0.0/0"
+  default     = ""
 }
 
 variable "ssh_cidr" {

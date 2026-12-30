@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { api } from "@/lib/api";
+import { isSignedIn } from "@/lib/auth";
 import { Section } from "@/components/Badges";
 import { ErrorState } from "@/components/States";
 import PageHeader from "@/components/PageHeader";
@@ -15,6 +17,7 @@ const SHORTCUTS: [string, string][] = [
 
 export default async function SettingsPage() {
   const health = await api.health().catch(() => null);
+  const signedIn = await isSignedIn();
 
   return (
     <div className="max-w-[720px] space-y-4">
@@ -52,6 +55,33 @@ export default async function SettingsPage() {
       ) : (
         <ErrorState detail="The PlumbLine API is unreachable." />
       )}
+
+      <Section title="Access">
+        <div className="flex items-center justify-between gap-4 text-[12px]">
+          <p className="text-muted">
+            {signedIn
+              ? "Signed in. You can act on incidents."
+              : "Not signed in. You can view incidents but not act on them."}
+          </p>
+          {signedIn ? (
+            <form method="post" action="/api/logout">
+              <button
+                type="submit"
+                className="rounded-md border border-border px-3 py-1.5 text-muted transition-colors hover:text-text"
+              >
+                Sign out
+              </button>
+            </form>
+          ) : (
+            <Link
+              href="/login?next=/settings"
+              className="shrink-0 rounded-md bg-accent px-3 py-1.5 font-medium text-white transition-colors hover:bg-accent/90"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
+      </Section>
 
       <Section title="Environment">
         <dl className="space-y-2 text-[13px]">
