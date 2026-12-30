@@ -119,7 +119,10 @@ A deterministic SHA-256 fingerprint (environment + resource address +
 normalized attribute diffs, sensitive values excluded) dedupes repeated
 scans: identical drift updates `last_seen_at`/`scan_count`; materially
 different drift on the same resource supersedes the old event; drift that
-disappears resolves the event.
+disappears resolves the event. An accepted or ignored drift keeps that
+decision when the same change is seen again; a different change on the resource
+opens a new event. Decisions do not carry over for changes to sensitive values,
+because redacted values cannot be compared.
 
 ## Drift lifecycle
 

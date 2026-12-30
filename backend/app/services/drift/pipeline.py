@@ -156,6 +156,16 @@ class IngestionPipeline:
 
         fingerprint = fp.fingerprint_drift(req.environment, res.address, diffs)
         existing = self._repos.drifts.find_by_fingerprint(fingerprint)
+        # An ignored or accepted drift keeps its decision whenever the same
+        # change is seen. Redacted values all look alike, so a decision cannot
+        # be matched to a sensitive change; those open a new event instead.
+        if existing is None and not any(d.sensitive for d in diffs):
+            existing = self._repos.drifts.find_decided(fingerprint)
+            if existing is not None:
+                self._supersede_open(
+                    req.environment, res.address,
+                    "The resource returned to a drifted state that was already "
+                    f"{existing.status.value.lower()}.")
         if existing is not None:
             existing.last_seen_at = utcnow()
             existing.scan_count += 1
@@ -168,15 +178,9 @@ class IngestionPipeline:
 
         # Materially different drift on a resource with an open event:
         # supersede the old record so incidents reflect current reality.
-        for old in self._repos.drifts.find_open_for_resource(req.environment,
-                                                             res.address):
-            old.status = DriftStatus.SUPERSEDED
-            old.resolved_at = utcnow()
-            self._repos.drifts.save(old)
-            self._repos.timeline.append([replay.lifecycle_event(
-                old.id, TimelineEventType.DRIFT_RESOLVED,
-                "Superseded by new drift",
-                "The drifted state changed materially; a new event was created.")])
+        self._supersede_open(
+            req.environment, res.address,
+            "The drifted state changed materially; a new event was created.")
 
         detected = utcnow()
         attribution = self._attribution(res, detected, req.account_id, region)
@@ -234,6 +238,15 @@ class IngestionPipeline:
                  extra={"scan_id": scan.id, "drift_event_id": event.id,
                         "resource_address": res.address,
                         "environment": req.environment})
+
+    def _supersede_open(self, environment: str, address: str, reason: str) -> None:
+        for old in self._repos.drifts.find_open_for_resource(environment, address):
+            old.status = DriftStatus.SUPERSEDED
+            old.resolved_at = utcnow()
+            self._repos.drifts.save(old)
+            self._repos.timeline.append([replay.lifecycle_event(
+                old.id, TimelineEventType.DRIFT_RESOLVED,
+                "Superseded by new drift", reason)])
 
     def _attribution(self, res, detected, account_id: str, region: str):
         if not self._enricher or not self._s.attribution_enabled:
