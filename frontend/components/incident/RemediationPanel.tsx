@@ -35,7 +35,7 @@ export default function RemediationPanel({
       const res = await fetch(`/api/drifts/${drift.id}/reconcile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy: "terraform_desired_state" }),
+        body: JSON.stringify({ strategy: "RESTORE_DESIRED" }),
       });
       const data = (await res.json().catch(() => ({}))) as Record<
         string,
@@ -44,7 +44,7 @@ export default function RemediationPanel({
       if (res.ok) {
         setResult({
           ok: true,
-          text: `Reconciliation proposed — ${String(data.strategy ?? "terraform_desired_state")}. A human reviews it before anything applies.`,
+          text: "Reconciliation proposed. A human reviews it before anything applies.",
           pr: (data.pr_url as string) ?? null,
         });
         setConfirming(false);
