@@ -4,6 +4,8 @@ import { api } from "@/lib/api";
 import { listSummary, relativeTime } from "@/lib/format";
 import { Section, SeverityBadge, StatusPill, severityDot } from "@/components/Badges";
 import { EmptyState } from "@/components/States";
+import ScanStateBanner from "@/components/ScanStateBanner";
+import { scanState } from "@/lib/scan-state";
 import type { DriftEvent, Severity } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -44,14 +46,17 @@ export default async function OverviewPage() {
   const top: DriftEvent | undefined = [...active].sort(
     (a, b) => b.risk_score - a.risk_score,
   )[0];
-  const healthy = active.length === 0;
   const critHigh = active.filter(
     (d) => d.severity === "CRITICAL" || d.severity === "HIGH",
   ).length;
 
   // PlumbLine derived health — weighted penalty per active severity.
+  // Without a trustworthy scan and no known drift there is nothing to score.
+  const state = scanState(scans?.items ?? null, overview.last_scan);
+  const verified = state.kind === "verified";
   const penalty = active.reduce((s, d) => s + SEV_WEIGHT[d.severity], 0);
-  const health = Math.max(0, 100 - penalty);
+  const health =
+    verified || active.length > 0 ? Math.max(0, 100 - penalty) : null;
   const recentScans = (scans?.items ?? []).slice(0, 5);
 
   return (
@@ -66,7 +71,7 @@ export default async function OverviewPage() {
           <span>
             Active drift:{" "}
             <span className={active.length ? "font-medium text-critical" : "font-medium text-text"}>
-              {active.length}
+              {active.length || verified ? active.length : "unknown"}
             </span>
           </span>
           {critHigh > 0 && (
@@ -75,13 +80,22 @@ export default async function OverviewPage() {
             </span>
           )}
           <span className="text-faint">
-            last scan {relativeTime(overview.last_scan?.completed_at)}
+            {overview.last_scan
+              ? `last scan ${overview.last_scan.status.toLowerCase()} ${
+                  overview.last_scan.completed_at
+                    ? relativeTime(overview.last_scan.completed_at)
+                    : ""
+                }`
+              : "no scans yet"}
           </span>
         </div>
       </div>
 
+      {/* ── What the scans prove: clear, failed or unknown ──── */}
+      <ScanStateBanner state={state} activeCount={active.length} />
+
       {/* ── Needs attention — the most important unresolved drift ── */}
-      {top ? (
+      {top && (
         <Section className="border-l-2 border-l-critical">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-0 flex-1">
@@ -131,56 +145,58 @@ export default async function OverviewPage() {
             </p>
           )}
         </Section>
-      ) : (
-        <div className="flex items-center gap-3 rounded-md border border-healthy/25 bg-healthy/5 px-4 py-3.5">
-          <CheckCircle2 size={16} className="shrink-0 text-healthy" />
-          <p className="text-[13px] text-text">
-            Infrastructure matches your Terraform configuration
-            <span className="ml-2 text-[12px] text-muted">
-              last scan {relativeTime(overview.last_scan?.completed_at)} —{" "}
-              {overview.last_scan?.drift_detected ?? 0} detected
-            </span>
-          </p>
-        </div>
       )}
 
       {/* ── Drift health — derived, restrained, labeled ─────── */}
       <div className="grid gap-4 md:grid-cols-[280px_1fr]">
         <Section title="Drift health">
-          <div className="flex items-baseline gap-2">
-            <span
-              className={`text-[28px] font-semibold tabular-nums tracking-tight ${
-                health >= 90
-                  ? "text-healthy"
-                  : health >= 70
-                    ? "text-medium"
-                    : "text-critical"
-              }`}
-            >
-              {health}
-            </span>
-            <span className="text-[12px] text-faint">/ 100</span>
-          </div>
-          <div
-            className="mt-2 h-1 overflow-hidden rounded-full bg-elevated"
-            role="meter"
-            aria-valuenow={health}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Derived drift health"
-          >
-            <div
-              className={`h-full rounded-full ${
-                health >= 90
-                  ? "bg-healthy"
-                  : health >= 70
-                    ? "bg-medium"
-                    : "bg-critical"
-              }`}
-              style={{ width: `${health}%` }}
-            />
-          </div>
+          {health === null ? (
+            <p className="text-[28px] font-semibold tracking-tight text-muted">
+              Unknown
+            </p>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2">
+                <span
+                  className={`text-[28px] font-semibold tabular-nums tracking-tight ${
+                    health >= 90
+                      ? "text-healthy"
+                      : health >= 70
+                        ? "text-medium"
+                        : "text-critical"
+                  }`}
+                >
+                  {health}
+                </span>
+                <span className="text-[12px] text-faint">/ 100</span>
+              </div>
+              <div
+                className="mt-2 h-1 overflow-hidden rounded-full bg-elevated"
+                role="meter"
+                aria-valuenow={health}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Derived drift health"
+              >
+                <div
+                  className={`h-full rounded-full ${
+                    health >= 90
+                      ? "bg-healthy"
+                      : health >= 70
+                        ? "bg-medium"
+                        : "bg-critical"
+                  }`}
+                  style={{ width: `${health}%` }}
+                />
+              </div>
+            </>
+          )}
           <p className="mt-3 text-[11px] leading-relaxed text-faint">
+            {health === null
+              ? "No score unless the latest scan succeeded. "
+              : !verified
+                ? "Known drift only, because the latest scan status is not confirmed. "
+                : ""}
             PlumbLine derived score — weighted penalty per active drift
             (critical 40, high 20, medium 8, low 3, info 1). Not an AWS metric.
           </p>
@@ -190,7 +206,9 @@ export default async function OverviewPage() {
         <Section title="Active drift by severity">
           {active.length === 0 ? (
             <p className="py-1 text-[12px] text-faint">
-              Nothing active — all detected drift has been resolved.
+              {verified
+                ? "No active drift."
+                : "Unknown, because the latest scan status is not confirmed."}
             </p>
           ) : (
             <div className="space-y-2">
@@ -264,7 +282,9 @@ export default async function OverviewPage() {
                       {s.id.slice(0, 8)}
                     </span>
                     <span className="text-[11px] text-faint">
-                      {s.drift_detected} detected · {s.drift_resolved} resolved
+                      {s.status === "COMPLETED"
+                        ? `${s.drift_detected} detected · ${s.drift_resolved} resolved`
+                        : s.status.toLowerCase()}
                     </span>
                     <span className="w-[64px] text-right text-[11px] text-faint">
                       {relativeTime(s.started_at)}
