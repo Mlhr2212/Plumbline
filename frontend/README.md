@@ -7,14 +7,16 @@ quiet, evidence-driven.
 ## Run
 
 ```bash
-cp .env.example .env.local   # set PLUMBLINE_API_URL + PLUMBLINE_API_KEY
+cp .env.example .env.local   # set PLUMBLINE_API_URL, PLUMBLINE_API_KEY, PLUMBLINE_UI_PASSWORD
 npm install
 npm run dev                  # dev on :3000
 npm run build && npm start   # production
 ```
 
 The API key is only ever attached server-side (route handlers in `app/api/`),
-never shipped to the browser.
+never shipped to the browser. Those handlers require a signed-in operator:
+`/login` takes `PLUMBLINE_UI_PASSWORD` and sets a signed 12-hour cookie
+(`lib/auth.ts`). Without a password set, the UI is read-only.
 
 ## Map
 

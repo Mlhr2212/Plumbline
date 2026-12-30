@@ -28,6 +28,10 @@ INGEST_SECRET=$(aws ssm get-parameter --name /plumbline/ingest_hmac_secret \
   --with-decryption --region "${region}" --query Parameter.Value --output text)
 API_KEY=$(aws ssm get-parameter --name /plumbline/api_key \
   --with-decryption --region "${region}" --query Parameter.Value --output text)
+# Optional: without a sign-in password the UI still boots, but read-only.
+UI_PASSWORD=$(aws ssm get-parameter --name /plumbline/ui_password \
+  --with-decryption --region "${region}" --query Parameter.Value --output text) \
+  || UI_PASSWORD=""
 
 cat > "$APP_DIR/.env" <<ENV
 PLUMBLINE_ENVIRONMENT=${environment}
@@ -61,6 +65,7 @@ unzip -o /tmp/frontend.zip -d "$FE_DIR"
 cat > "$FE_DIR/.env" <<ENV
 PLUMBLINE_API_URL=http://localhost:8000
 PLUMBLINE_API_KEY=$API_KEY
+PLUMBLINE_UI_PASSWORD=$UI_PASSWORD
 PORT=3000
 HOSTNAME=0.0.0.0
 ENV

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -15,10 +16,12 @@ import { severityText } from "@/components/Badges";
 export default function RemediationPanel({
   drift,
   preview,
+  signedIn,
   onClose,
 }: {
   drift: DriftEvent;
   preview: RemediationPreview;
+  signedIn: boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -201,7 +204,14 @@ export default function RemediationPanel({
 
         {/* Footer action — meaningful confirmation, not "are you sure?" */}
         <footer className="border-t border-border px-4 py-3">
-          {!confirming ? (
+          {!signedIn ? (
+            <Link
+              href={`/login?next=/drifts/${drift.id}`}
+              className="block w-full rounded-md bg-accent px-3 py-2 text-center text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+            >
+              Sign in to request reconciliation
+            </Link>
+          ) : !confirming ? (
             <button
               onClick={() => setConfirming(true)}
               disabled={drift.status === "RESOLVED"}

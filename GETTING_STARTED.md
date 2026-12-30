@@ -86,7 +86,8 @@ The script runs `terraform plan -detailed-exitcode`, converts to JSON,
 redacts Terraform-flagged sensitive values, and POSTs to `localhost:8000`.
 No HMAC secret or API key is needed on local backends — those controls exist
 for the deployed API, not your laptop. Point the frontend at it
-(`PLUMBLINE_API_URL=http://localhost:8000` in `frontend/.env.local`) and the
+(`PLUMBLINE_API_URL=http://localhost:8000` in `frontend/.env.local`, plus a
+`PLUMBLINE_UI_PASSWORD` of your choice so you can sign in and act on incidents) and the
 whole investigation UI works on your own data.
 
 If you happen to have AWS credentials configured locally (`aws sso login` or

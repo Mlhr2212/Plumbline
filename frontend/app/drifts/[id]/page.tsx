@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
+import { isSignedIn } from "@/lib/auth";
 import IncidentView from "@/components/incident/IncidentView";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export default async function DriftDetailPage({
       deps={deps}
       prevId={prevId}
       nextId={nextId}
+      signedIn={await isSignedIn()}
     />
   );
 }

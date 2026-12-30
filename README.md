@@ -193,8 +193,8 @@ dense "operational control plane" built on the API contract above.
 
 Data boundaries: the UI never decides drift, risk, confidence, or
 remediation eligibility — those come from the backend. Mutations proxy
-through server-side route handlers that attach `x-api-key`; secrets never
-reach the browser. Unknown actors render as unknown — nothing is invented.
+through server-side route handlers that require a signed-in operator and then
+attach `x-api-key`; secrets never reach the browser. Unknown actors render as unknown — nothing is invented.
 
 ## Repository layout
 
@@ -250,7 +250,7 @@ Frontend:
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local   # PLUMBLINE_API_URL + PLUMBLINE_API_KEY
+cp .env.example .env.local   # PLUMBLINE_API_URL + PLUMBLINE_API_KEY + PLUMBLINE_UI_PASSWORD
 npm run dev                  # → http://localhost:3000
 ```
 
@@ -281,7 +281,9 @@ curl localhost:8000/api/v1/drifts
   (`plumbline-frontend`, port 3000) whose server-side fetches hit
   `http://localhost:8000`. An Elastic IP pins the public endpoint across the
   instance replacements that `user_data_replace_on_change` produces, so the
-  URLs in `terraform output` never change. To redeploy: `npm run build` in
+  URLs in `terraform output` never change. The UI port is closed until you
+  set `frontend_ingress_cidr` (for example your own IP as `/32`), and acting
+  on incidents needs the `/plumbline/ui_password` SSM parameter. To redeploy: `npm run build` in
   `frontend/`, then `terraform apply` in `terraform/plumbline`.
 
 ## Security posture

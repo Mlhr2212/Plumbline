@@ -7,6 +7,9 @@
 #       --type SecureString --value "$(openssl rand -hex 32)"
 #   aws ssm put-parameter --name /plumbline/api_key \
 #       --type SecureString --value "$(openssl rand -hex 32)"
+#   aws ssm put-parameter --name /plumbline/ui_password \
+#       --type SecureString --value "$(openssl rand -hex 16)"
+# ui_password is the dashboard sign-in. Without it the UI runs read-only.
 
 data "aws_ami" "ubuntu" {
   most_recent = true
@@ -35,12 +38,15 @@ resource "aws_security_group" "api" {
     cidr_blocks = [var.api_ingress_cidr]
   }
 
-  ingress {
-    description = "PlumbLine UI"
-    from_port   = 3000
-    to_port     = 3000
-    protocol    = "tcp"
-    cidr_blocks = [var.frontend_ingress_cidr]
+  dynamic "ingress" {
+    for_each = var.frontend_ingress_cidr != "" ? [var.frontend_ingress_cidr] : []
+    content {
+      description = "PlumbLine UI"
+      from_port   = 3000
+      to_port     = 3000
+      protocol    = "tcp"
+      cidr_blocks = [ingress.value]
+    }
   }
 
   dynamic "ingress" {
