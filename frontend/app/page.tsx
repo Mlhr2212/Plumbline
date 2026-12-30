@@ -1,16 +1,33 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  ShieldAlert,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { listSummary, relativeTime } from "@/lib/format";
-import { Section, SeverityBadge, StatusPill, severityDot } from "@/components/Badges";
+import {
+  Section,
+  SeverityBadge,
+  StatusPill,
+  severityDot,
+} from "@/components/Badges";
 import { EmptyState } from "@/components/States";
 import ScanStateBanner from "@/components/ScanStateBanner";
 import { scanState } from "@/lib/scan-state";
+import PageHeader from "@/components/PageHeader";
 import type { DriftEvent, Severity } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const SEVERITY_ORDER: Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
+const SEVERITY_ORDER: Severity[] = [
+  "CRITICAL",
+  "HIGH",
+  "MEDIUM",
+  "LOW",
+  "INFO",
+];
 const ACTIVE_STATUSES = new Set([
   "OPEN",
   "ACKNOWLEDGED",
@@ -61,34 +78,41 @@ export default async function OverviewPage() {
 
   return (
     <div className="space-y-5">
-      {/* ── Top line: environment + headline status ─────────── */}
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h1 className="text-[15px] font-semibold tracking-tight">
-          {overview.environment ?? "sandbox"}
-        </h1>
-        <span className="text-[12px] text-faint">infrastructure health</span>
-        <div className="ml-auto flex items-center gap-4 text-[12px] text-muted">
-          <span>
-            Active drift:{" "}
-            <span className={active.length ? "font-medium text-critical" : "font-medium text-text"}>
-              {active.length || verified ? active.length : "unknown"}
-            </span>
-          </span>
+      {/* ── Title + headline status ─────────────────────────── */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <PageHeader
+          title="Infrastructure health"
+          description={
+            <>
+              <span className="mono text-[13px]">
+                {overview.environment ?? "sandbox"}
+              </span>{" "}
+              ·{" "}
+              {overview.last_scan
+                ? `last scan ${overview.last_scan.status.toLowerCase()} ${
+                    overview.last_scan.completed_at
+                      ? relativeTime(overview.last_scan.completed_at)
+                      : ""
+                  }`
+                : "no scans yet"}
+            </>
+          }
+        />
+        <p className="text-[14px] text-muted">
+          <span className="font-semibold text-text">
+            {active.length || verified ? active.length : "Unknown"}
+          </span>{" "}
+          active drift
           {critHigh > 0 && (
-            <span className="text-critical">
-              High+Critical: {critHigh}
-            </span>
+            <>
+              {" · "}
+              <span className="font-semibold text-critical">
+                {critHigh}
+              </span>{" "}
+              high or critical
+            </>
           )}
-          <span className="text-faint">
-            {overview.last_scan
-              ? `last scan ${overview.last_scan.status.toLowerCase()} ${
-                  overview.last_scan.completed_at
-                    ? relativeTime(overview.last_scan.completed_at)
-                    : ""
-                }`
-              : "no scans yet"}
-          </span>
-        </div>
+        </p>
       </div>
 
       {/* ── What the scans prove: clear, failed or unknown ──── */}
@@ -96,23 +120,23 @@ export default async function OverviewPage() {
 
       {/* ── Needs attention — the most important unresolved drift ── */}
       {top && (
-        <Section className="border-l-2 border-l-critical">
+        <Section className="border-critical/35 bg-linear-to-br from-critical/12 to-transparent to-60%">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <ShieldAlert size={15} className="shrink-0 text-critical" />
-                <span className="text-[11px] font-medium uppercase tracking-widest text-critical">
+                <span className="text-[14px] font-semibold text-critical">
                   Needs attention
                 </span>
                 <SeverityBadge severity={top.severity} score={top.risk_score} />
               </div>
-              <p className="mono mt-2 truncate text-[15px] font-medium text-text">
+              <p className="mono mt-3 text-[18px] font-semibold leading-snug text-text [overflow-wrap:anywhere] sm:text-[20px]">
                 {top.resource_address}
               </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">
+              <p className="mt-1 text-[15px] leading-relaxed text-muted">
                 {listSummary(top)}
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-faint">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-faint">
                 <span>detected {relativeTime(top.first_seen_at)}</span>
                 {top.cloudtrail_attribution?.actor && (
                   <span>
@@ -131,13 +155,13 @@ export default async function OverviewPage() {
             </div>
             <Link
               href={`/drifts/${top.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+              className="btn btn-primary shrink-0 max-sm:w-full"
             >
               Investigate <ArrowRight size={13} />
             </Link>
           </div>
           {active.length > 1 && (
-            <p className="mt-3 border-t border-border pt-2.5 text-[11px] text-faint">
+            <p className="mt-3 border-t border-border pt-2.5 text-[12px] text-faint">
               + {active.length - 1} more unresolved —{" "}
               <Link href="/drifts" className="text-accent hover:underline">
                 open the explorer
@@ -148,17 +172,17 @@ export default async function OverviewPage() {
       )}
 
       {/* ── Drift health — derived, restrained, labeled ─────── */}
-      <div className="grid gap-4 md:grid-cols-[280px_1fr]">
+      <div className="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)]">
         <Section title="Drift health">
           {health === null ? (
-            <p className="text-[28px] font-semibold tracking-tight text-muted">
+            <p className="text-[32px] font-semibold leading-none tracking-tight text-muted">
               Unknown
             </p>
           ) : (
             <>
               <div className="flex items-baseline gap-2">
                 <span
-                  className={`text-[28px] font-semibold tabular-nums tracking-tight ${
+                  className={`text-[44px] font-semibold leading-none tabular-nums tracking-tight ${
                     health >= 90
                       ? "text-healthy"
                       : health >= 70
@@ -168,10 +192,10 @@ export default async function OverviewPage() {
                 >
                   {health}
                 </span>
-                <span className="text-[12px] text-faint">/ 100</span>
+                <span className="text-[13px] text-faint">/ 100</span>
               </div>
               <div
-                className="mt-2 h-1 overflow-hidden rounded-full bg-elevated"
+                className="mt-4 h-2 overflow-hidden rounded-full bg-elevated"
                 role="meter"
                 aria-valuenow={health}
                 aria-valuemin={0}
@@ -191,7 +215,7 @@ export default async function OverviewPage() {
               </div>
             </>
           )}
-          <p className="mt-3 text-[11px] leading-relaxed text-faint">
+          <p className="mt-3 text-[12px] leading-relaxed text-faint">
             {health === null
               ? "No score unless the latest scan succeeded. "
               : !verified
@@ -205,13 +229,13 @@ export default async function OverviewPage() {
         {/* Severity mix */}
         <Section title="Active drift by severity">
           {active.length === 0 ? (
-            <p className="py-1 text-[12px] text-faint">
+            <p className="py-1 text-[13px] text-faint">
               {verified
                 ? "No active drift."
                 : "Unknown, because the latest scan status is not confirmed."}
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3.5">
               {SEVERITY_ORDER.filter((s) =>
                 active.some((d) => d.severity === s),
               ).map((s) => {
@@ -222,10 +246,10 @@ export default async function OverviewPage() {
                       className={`h-2 w-2 rounded-full ${severityDot(s)}`}
                       aria-hidden
                     />
-                    <span className="w-[70px] text-[12px] capitalize text-muted">
+                    <span className="w-[70px] text-[13px] capitalize text-muted">
                       {s.toLowerCase()}
                     </span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-elevated">
                       <div
                         className={`h-full ${severityDot(s)}`}
                         style={{
@@ -233,7 +257,7 @@ export default async function OverviewPage() {
                         }}
                       />
                     </div>
-                    <span className="w-6 text-right text-[12px] tabular-nums text-text">
+                    <span className="w-6 text-right text-[13px] tabular-nums text-text">
                       {n}
                     </span>
                   </div>
@@ -245,15 +269,15 @@ export default async function OverviewPage() {
       </div>
 
       {/* ── Secondary: recent scans + recently resolved ─────── */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section
           title="Recent scans"
           action={
             <Link
               href="/scans"
-              className="flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-text"
+              className="flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-text"
             >
-              all scans <ArrowUpRight size={11} />
+              All scans <ArrowUpRight size={11} />
             </Link>
           }
           padded={false}
@@ -266,7 +290,7 @@ export default async function OverviewPage() {
                 <li key={s.id}>
                   <Link
                     href={`/scans/${s.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hover"
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
@@ -278,15 +302,15 @@ export default async function OverviewPage() {
                       }`}
                       aria-hidden
                     />
-                    <span className="mono flex-1 truncate text-[12px] text-text">
+                    <span className="mono flex-1 truncate text-[13px] text-text">
                       {s.id.slice(0, 8)}
                     </span>
-                    <span className="text-[11px] text-faint">
+                    <span className="text-[12px] text-faint">
                       {s.status === "COMPLETED"
                         ? `${s.drift_detected} detected · ${s.drift_resolved} resolved`
                         : s.status.toLowerCase()}
                     </span>
-                    <span className="w-[64px] text-right text-[11px] text-faint">
+                    <span className="w-[64px] shrink-0 text-right text-[12px] text-faint">
                       {relativeTime(s.started_at)}
                     </span>
                   </Link>
@@ -301,9 +325,9 @@ export default async function OverviewPage() {
           action={
             <Link
               href="/drifts?status=RESOLVED"
-              className="flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-text"
+              className="flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-text"
             >
-              all resolved <ArrowUpRight size={11} />
+              All resolved <ArrowUpRight size={11} />
             </Link>
           }
           padded={false}
@@ -319,14 +343,19 @@ export default async function OverviewPage() {
                 <li key={d.id}>
                   <Link
                     href={`/drifts/${d.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hover"
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
                   >
-                    <CheckCircle2 size={13} className="shrink-0 text-resolved" />
-                    <span className="mono flex-1 truncate text-[12px] text-text">
+                    <CheckCircle2
+                      size={13}
+                      className="shrink-0 text-resolved"
+                    />
+                    <span className="mono flex-1 truncate text-[13px] text-text">
                       {d.resource_address}
                     </span>
-                    <StatusPill status={d.status} />
-                    <span className="w-[64px] text-right text-[11px] text-faint">
+                    <span className="max-sm:hidden">
+                      <StatusPill status={d.status} />
+                    </span>
+                    <span className="w-[64px] shrink-0 text-right text-[12px] text-faint">
                       {relativeTime(d.resolved_at)}
                     </span>
                   </Link>

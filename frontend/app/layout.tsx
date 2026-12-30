@@ -34,7 +34,7 @@ export default async function RootLayout({
   ]);
   return (
     <html lang="en" className={`${inter.variable} ${jbmono.variable}`}>
-      <body className="min-h-screen font-sans text-[13px] leading-normal">
+      <body className="min-h-screen font-sans text-[14px] leading-normal text-text">
         <AppShell overview={overview} apiOk={health?.status === "ok"}>
           {children}
         </AppShell>

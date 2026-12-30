@@ -53,14 +53,14 @@ const HEADLINE = new Set([
 
 const STEP_LABEL: Record<string, string> = {
   BASELINE_CONFIRMED: "baseline",
-  CLOUD_CHANGE: "aws change",
-  CLOUDTRAIL_EVENT: "cloudtrail",
+  CLOUD_CHANGE: "AWS change",
+  CLOUDTRAIL_EVENT: "CloudTrail",
   SCAN_STARTED: "scan",
   PLAN_GENERATED: "plan",
   DRIFT_CONFIRMED: "drift found",
   RISK_CLASSIFIED: "risk",
   INVESTIGATION_STARTED: "attribution",
-  PR_CREATED: "pr opened",
+  PR_CREATED: "PR opened",
   REMEDIATION_STARTED: "remediating",
   REMEDIATION_COMPLETED: "remediated",
   DRIFT_RESOLVED: "resolved",
@@ -81,15 +81,13 @@ export default function DriftReplay({
   const headline = events
     .map((e, i) => ({ e, i }))
     .filter(({ e }) => HEADLINE.has(e.type));
-  const shown = showAll
-    ? events.map((e, i) => ({ e, i }))
-    : headline;
+  const shown = showAll ? events.map((e, i) => ({ e, i })) : headline;
   const hidden = events.length - headline.length;
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-4 text-[10px] text-faint">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="flex items-center gap-4 text-[12px] text-faint">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-accent" /> confirmed
           </span>
@@ -101,9 +99,9 @@ export default function DriftReplay({
         {hidden > 0 && (
           <button
             onClick={() => setShowAll(!showAll)}
-            className="text-[11px] text-muted transition-colors hover:text-text"
+            className="text-[12px] text-muted transition-colors hover:text-text"
           >
-            {showAll ? "headline events only" : `+ ${hidden} technical events`}
+            {showAll ? "Headline events only" : `+ ${hidden} technical events`}
           </button>
         )}
       </div>
@@ -119,7 +117,9 @@ export default function DriftReplay({
               {!last && (
                 <span
                   className={`absolute left-[13px] top-8 h-[calc(100%-24px)] w-px ${
-                    confirmed ? "bg-border" : "border-l border-dashed border-border-strong"
+                    confirmed
+                      ? "bg-border"
+                      : "border-l border-dashed border-border-strong"
                   }`}
                   aria-hidden
                 />
@@ -138,7 +138,7 @@ export default function DriftReplay({
               <button
                 onClick={() => onSelect(sel ? null : origIdx)}
                 aria-pressed={sel}
-                className={`mb-5 min-w-0 flex-1 rounded-md border px-3 py-2 text-left transition-colors ${
+                className={`mb-4 min-w-0 flex-1 rounded-md border px-3 py-1.5 text-left transition-colors ${
                   sel
                     ? "border-accent-border bg-accent-soft"
                     : "border-transparent hover:border-border hover:bg-elevated"
@@ -146,34 +146,36 @@ export default function DriftReplay({
               >
                 <div className="flex flex-wrap items-baseline gap-x-2.5">
                   <span
-                    className={`mono text-[10px] uppercase tracking-wider ${
+                    className={`text-[12px] first-letter:uppercase ${
                       confirmed ? "text-faint" : "text-medium"
                     }`}
                   >
                     {STEP_LABEL[e.type] ?? "event"}
                   </span>
                   <span
-                    className={`mono text-[10px] ${
+                    className={`mono text-[12px] ${
                       confirmed ? "text-faint" : "text-medium"
                     }`}
                   >
-                    {confirmed ? shortTime(e.timestamp) : `~${shortTime(e.timestamp)}`}
+                    {confirmed
+                      ? shortTime(e.timestamp)
+                      : `~${shortTime(e.timestamp)}`}
                   </span>
                   {e.confidence != null && (
-                    <span className="text-[10px] text-faint">
+                    <span className="text-[12px] text-faint">
                       {Math.round(e.confidence * 100)}% conf
                     </span>
                   )}
                 </div>
                 <p
-                  className={`mt-0.5 text-[13px] font-medium ${
+                  className={`mt-0.5 text-[15px] font-medium ${
                     sel ? "text-text" : "text-text"
                   }`}
                 >
                   {e.title}
                 </p>
                 {e.description && (
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted [overflow-wrap:anywhere]">
                     {e.description}
                   </p>
                 )}
@@ -182,7 +184,7 @@ export default function DriftReplay({
           );
         })}
         {shown.length === 0 && (
-          <li className="text-[12px] text-faint">No timeline events yet.</li>
+          <li className="text-[13px] text-faint">No timeline events yet.</li>
         )}
       </ol>
     </div>

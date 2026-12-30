@@ -17,17 +17,14 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
       <Icon size={18} className="text-faint" strokeWidth={1.6} />
-      <p className="mt-3 text-[13px] font-medium text-muted">{title}</p>
+      <p className="mt-3 text-[14px] font-medium text-muted">{title}</p>
       {hint && (
-        <p className="mt-1 max-w-[380px] text-[12px] leading-relaxed text-faint">
+        <p className="mt-1 max-w-[380px] text-[13px] leading-relaxed text-faint">
           {hint}
         </p>
       )}
       {action && (
-        <Link
-          href={action.href}
-          className="mt-4 rounded-md border border-border bg-elevated px-3 py-1.5 text-[12px] font-medium text-text transition-colors hover:border-border-strong"
-        >
+        <Link href={action.href} className="mt-4 btn btn-quiet">
           {action.label}
         </Link>
       )}
@@ -48,8 +45,8 @@ export function ErrorState({
       <div className="flex items-start gap-3">
         <AlertTriangle size={16} className="mt-0.5 shrink-0 text-critical" />
         <div>
-          <p className="text-[13px] font-medium text-text">{title}</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+          <p className="text-[14px] font-medium text-text">{title}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
             {detail ??
               "The PlumbLine API did not respond. Check that the backend is running and reachable, then retry."}
           </p>

@@ -72,36 +72,32 @@ function FilterSelect({
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="sm:relative">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px] transition-colors ${
-          selected.size
-            ? "border-accent-border bg-accent-soft text-text"
-            : "border-border bg-panel text-muted hover:text-text"
-        }`}
+        className={`btn ${selected.size ? "btn-on" : "btn-quiet"}`}
       >
         {label}
         {selected.size > 0 && (
-          <span className="rounded-sm bg-accent px-1 text-[10px] font-medium text-white">
+          <span className="rounded bg-action px-1.5 text-[12px] font-medium text-white">
             {selected.size}
           </span>
         )}
         <ChevronDown size={12} className="text-faint" />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1 min-w-[160px] rounded-md border border-border-strong bg-elevated py-1 shadow-xl">
+        <div className="absolute inset-x-0 top-full z-30 mt-1 min-w-[200px] sm:right-auto rounded-md border border-border-strong bg-elevated py-1 shadow-xl">
           {options.map((o) => (
             <button
               key={o.value}
               onClick={() => onToggle(o.value)}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+              className="menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-hover hover:text-text"
             >
               <span
-                className={`flex h-3.5 w-3.5 items-center justify-center rounded-sm border text-[10px] ${
+                className={`flex h-3.5 w-3.5 items-center justify-center rounded-sm border text-[12px] ${
                   selected.has(o.value)
-                    ? "border-accent bg-accent text-white"
+                    ? "border-action bg-action text-white"
                     : "border-border-strong"
                 }`}
               >
@@ -201,7 +197,11 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
   const selected = rows.find((d) => d.id === selId) ?? null;
   const selIdx = rows.findIndex((d) => d.id === selId);
 
-  const toggle = (set: Set<string>, v: string, apply: (s: Set<string>) => void) => {
+  const toggle = (
+    set: Set<string>,
+    v: string,
+    apply: (s: Set<string>) => void,
+  ) => {
     const n = new Set(set);
     n.has(v) ? n.delete(v) : n.add(v);
     apply(n);
@@ -233,21 +233,27 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
     }
   };
 
-  const TH = ({ label, k, className = "" }: { label: string; k?: SortKey; className?: string }) => (
-    <th
-      className={`px-3 py-2 text-left text-[10px] font-medium uppercase tracking-widest text-faint ${className}`}
-    >
+  const TH = ({
+    label,
+    k,
+    className = "",
+  }: {
+    label: string;
+    k?: SortKey;
+    className?: string;
+  }) => (
+    <th className={className}>
       {k ? (
         <button
           onClick={() => sort(k)}
-          className={`inline-flex items-center gap-1 uppercase tracking-widest transition-colors hover:text-muted ${
-            sortKey === k ? "text-muted" : ""
+          className={`inline-flex items-center gap-1 transition-colors hover:text-text ${
+            sortKey === k ? "text-text" : ""
           }`}
         >
           {label}
           <ArrowUpDown
             size={10}
-            className={sortKey === k ? "text-accent" : "opacity-40"}
+            className={sortKey === k ? "text-accent" : ""}
           />
         </button>
       ) : (
@@ -256,58 +262,83 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
     </th>
   );
 
-  const pad = dense ? "py-1" : "py-2";
+  // The inspector repeats these columns, so drop them to make room for it.
+  // Change takes whatever width is left; Service waits for very wide screens.
+  const fromXl = selected ? "md:hidden" : "md:max-xl:hidden";
+  const from2xl = selected ? "hidden" : "max-2xl:hidden";
 
   return (
     <div className="flex items-start gap-4">
       <div className="min-w-0 flex-1">
         {/* Filter bar — compact, chips appear when active */}
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search
-              size={13}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-faint"
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-faint"
             />
             <input
               ref={searchRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter…  ( / )"
+              placeholder="Filter by resource, actor, region"
               aria-label="Filter drift events"
-              className="h-7 w-[220px] rounded-md border border-border bg-panel pl-7 pr-2 text-[12px] text-text outline-none placeholder:text-faint focus:border-accent-border"
+              className="h-[34px] w-full rounded-md border border-border bg-panel pl-9 pr-3 pointer-coarse:h-11 sm:w-[260px] text-[13px] text-text outline-none placeholder:text-faint focus:border-accent-border"
             />
           </div>
-          <FilterSelect
-            label="Severity"
-            selected={sevSel}
-            onToggle={(v) => toggle(sevSel, v, setSevSel)}
-            options={SEVERITIES.map((s) => ({
-              value: s,
-              label: (
-                <span className="flex items-center gap-2 capitalize">
-                  <span className={`h-2 w-2 rounded-full ${severityDot(s)}`} />
-                  {s.toLowerCase()}
-                </span>
-              ),
-            }))}
-          />
-          <FilterSelect
-            label="Status"
-            selected={statusSel}
-            onToggle={(v) => toggle(statusSel, v, setStatusSel)}
-            options={STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))}
-          />
-          {services.length > 1 && (
+          <div className="relative flex gap-2">
             <FilterSelect
-              label="Service"
-              selected={serviceSel}
-              onToggle={(v) => toggle(serviceSel, v, setServiceSel)}
-              options={services.map((s) => ({
+              label="Severity"
+              selected={sevSel}
+              onToggle={(v) => toggle(sevSel, v, setSevSel)}
+              options={SEVERITIES.map((s) => ({
                 value: s,
-                label: <span className="mono">{s}</span>,
+                label: (
+                  <span className="flex items-center gap-2 capitalize">
+                    <span
+                      className={`h-2 w-2 rounded-full ${severityDot(s)}`}
+                    />
+                    {s.toLowerCase()}
+                  </span>
+                ),
               }))}
             />
-          )}
+            <FilterSelect
+              label="Status"
+              selected={statusSel}
+              onToggle={(v) => toggle(statusSel, v, setStatusSel)}
+              options={STATUSES.map((s) => ({
+                value: s,
+                label: statusLabel(s),
+              }))}
+            />
+            {services.length > 1 && (
+              <FilterSelect
+                label="Service"
+                selected={serviceSel}
+                onToggle={(v) => toggle(serviceSel, v, setServiceSel)}
+                options={services.map((s) => ({
+                  value: s,
+                  label: <span className="mono">{s}</span>,
+                }))}
+              />
+            )}
+          </div>
+
+          {/* Column headers do the sorting on wider screens */}
+          <label className="flex items-center gap-2 text-[13px] text-faint md:hidden">
+            Sort
+            <select
+              value={sortKey}
+              onChange={(e) => setSortKey(e.target.value as SortKey)}
+              className="btn btn-quiet"
+            >
+              <option value="detected">Newest</option>
+              <option value="score">Risk score</option>
+              <option value="resource">Resource</option>
+              <option value="status">Status</option>
+            </select>
+          </label>
 
           {activeFilters > 0 && (
             <button
@@ -317,27 +348,23 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
                 setStatusSel(new Set());
                 setServiceSel(new Set());
               }}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-faint transition-colors hover:text-text"
+              className="btn text-muted hover:text-text"
             >
-              <X size={11} /> clear all
+              <X size={14} /> Clear all
             </button>
           )}
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-[11px] text-faint">
+            <span className="text-[13px] text-faint">
               {rows.length} of {items.length}
             </span>
             <button
               onClick={() => setDense(!dense)}
               title={dense ? "Comfortable rows" : "Dense rows"}
               aria-pressed={dense}
-              className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition-colors ${
-                dense
-                  ? "border-accent-border bg-accent-soft text-text"
-                  : "border-border text-faint hover:text-muted"
-              }`}
+              className={`btn max-md:hidden ${dense ? "btn-on" : "btn-quiet"}`}
             >
-              <Rows3 size={12} /> {dense ? "dense" : "comfortable"}
+              <Rows3 size={14} /> {dense ? "Dense" : "Comfortable"}
             </button>
           </div>
         </div>
@@ -346,17 +373,17 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
         <Section padded={false}>
           <div className="overflow-x-auto">
             <table
-              className="w-full text-left"
+              className={`rtable ${dense ? "rtable-dense" : ""}`}
               onKeyDown={onRowKey}
               aria-label="Drift events"
             >
               <thead>
                 <tr className="border-b border-border">
-                  <TH label="Severity" k="severity" />
                   <TH label="Resource" k="resource" />
-                  <TH label="Service" />
-                  <TH label="Change" />
-                  <TH label="Actor" />
+                  <TH label="Severity" k="severity" />
+                  <TH label="Change" className={fromXl} />
+                  <TH label="Service" className={from2xl} />
+                  <TH label="Actor" className={fromXl} />
                   <TH label="Detected" k="detected" />
                   <TH label="Status" k="status" />
                 </tr>
@@ -371,42 +398,52 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
                       onClick={() => setSelId(sel ? null : d.id)}
                       aria-selected={sel}
                       tabIndex={0}
-                      onKeyDown={(e) => e.key === "Enter" && router.push(`/drifts/${d.id}`)}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && router.push(`/drifts/${d.id}`)
+                      }
                       className={`cursor-pointer transition-colors ${
                         sel ? "bg-selected" : "hover:bg-hover"
                       }`}
                     >
-                      <td className={`px-3 ${pad}`}>
-                        <SeverityBadge severity={d.severity} score={d.risk_score} />
-                      </td>
-                      <td className={`px-3 ${pad} max-w-[240px]`}>
-                        <span className="mono block truncate text-[12px] text-text">
+                      <td className="md:max-w-[260px]">
+                        <span className="mono text-[14px] font-medium text-text md:block md:truncate md:text-[13px]">
                           {d.resource_address}
                         </span>
                       </td>
-                      <td className={`px-3 ${pad}`}>
-                        <span className="mono text-[11px] text-muted">
-                          {d.aws_service}
-                        </span>
+                      <td data-label="Severity">
+                        <SeverityBadge
+                          severity={d.severity}
+                          score={d.risk_score}
+                        />
                       </td>
-                      <td className={`px-3 ${pad} max-w-[260px]`}>
-                        <span className="block truncate text-[12px] text-muted">
+                      <td
+                        data-label="Change"
+                        className={`md:w-full md:max-w-0 ${fromXl}`}
+                      >
+                        <span className="text-[13px] text-muted md:block md:truncate">
                           {listSummary(d)}
                         </span>
                       </td>
-                      <td className={`px-3 ${pad}`}>
-                        {actor ? (
-                          <span className="mono block max-w-[140px] truncate text-[11px] text-muted">
-                            {actor.split("/").pop()}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-faint">—</span>
-                        )}
+                      <td data-label="Service" className={from2xl}>
+                        <span className="mono text-[13px] text-muted">
+                          {d.aws_service}
+                        </span>
                       </td>
-                      <td className={`px-3 ${pad} whitespace-nowrap text-[11px] text-faint`}>
+                      <td
+                        data-label="Actor"
+                        className={`${actor ? "" : "max-md:hidden"} ${fromXl}`}
+                      >
+                        <span className="mono text-[13px] text-muted md:block md:max-w-[140px] md:truncate">
+                          {actor ? actor.split("/").pop() : "—"}
+                        </span>
+                      </td>
+                      <td
+                        data-label="Detected"
+                        className="whitespace-nowrap text-[13px] text-faint"
+                      >
                         {relativeTime(d.first_seen_at)}
                       </td>
-                      <td className={`px-3 ${pad}`}>
+                      <td data-label="Status">
                         <StatusPill status={d.status} />
                       </td>
                     </tr>
@@ -423,7 +460,7 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
             )}
           </div>
         </Section>
-        <p className="mt-2 text-[10px] text-faint">
+        <p className="mt-3 text-[12px] text-faint max-lg:hidden">
           <kbd className="kbd">↑↓</kbd> move · <kbd className="kbd">↵</kbd> open
           · <kbd className="kbd">esc</kbd> deselect · click a row to inspect
         </p>
@@ -432,7 +469,7 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
       {/* ── Row inspector — rapid triage without navigation ── */}
       {selected && (
         <aside
-          className="sticky top-[60px] w-[320px] shrink-0 rounded-md border border-border bg-panel"
+          className="surface shrink-0 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:max-h-[75dvh] max-lg:overflow-y-auto max-lg:rounded-b-none max-lg:border-border-strong max-lg:bg-elevated max-lg:pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-[72px] lg:w-[320px]"
           aria-label="Drift inspector"
         >
           <div className="flex items-start justify-between border-b border-border px-4 py-3">
@@ -444,21 +481,23 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
                 />
                 <StatusPill status={selected.status} />
               </div>
-              <p className="mono mt-1.5 truncate text-[13px] font-medium text-text">
+              <p className="mono mt-1.5 text-[14px] [overflow-wrap:anywhere] font-medium text-text">
                 {selected.resource_address}
               </p>
             </div>
             <button
               onClick={() => setSelId(null)}
               aria-label="Close inspector"
-              className="rounded p-1 text-faint transition-colors hover:bg-hover hover:text-text"
+              className="-mr-1 shrink-0 rounded-md p-1.5 text-muted pointer-coarse:p-3 transition-colors hover:bg-hover hover:text-text"
             >
               <X size={14} />
             </button>
           </div>
 
-          <div className="space-y-3.5 px-4 py-3.5 text-[12px]">
-            <p className="leading-relaxed text-muted">{listSummary(selected)}</p>
+          <div className="space-y-3.5 px-4 py-3.5 text-[13px]">
+            <p className="leading-relaxed text-muted">
+              {listSummary(selected)}
+            </p>
 
             <dl className="space-y-2">
               <div className="flex justify-between gap-3">
@@ -475,7 +514,7 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-faint">Actor</dt>
-                <dd className="mono max-w-[180px] truncate text-text">
+                <dd className="mono text-text">
                   {selected.cloudtrail_attribution?.actor
                     ? selected.cloudtrail_attribution.actor
                     : "unknown"}
@@ -493,14 +532,14 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
 
             {selected.risk_factors.length > 0 && (
               <div>
-                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-widest text-faint">
+                <p className="mb-1.5 text-[12px] font-medium text-faint">
                   Risk signals
                 </p>
                 <ul className="space-y-1">
                   {selected.risk_factors.slice(0, 3).map((f) => (
                     <li
                       key={f.rule_id}
-                      className="flex items-baseline gap-2 text-[11px] text-muted"
+                      className="flex items-baseline gap-2 text-[12px] text-muted"
                     >
                       <span className="mono shrink-0 text-medium">
                         +{f.score}
@@ -514,7 +553,7 @@ export default function DriftExplorer({ items }: { items: DriftEvent[] }) {
 
             <Link
               href={`/drifts/${selected.id}`}
-              className="flex items-center justify-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+              className="btn btn-primary w-full"
             >
               Open investigation <ArrowUpRight size={12} />
             </Link>

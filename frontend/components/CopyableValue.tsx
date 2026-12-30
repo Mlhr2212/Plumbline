@@ -34,7 +34,7 @@ export default function CopyableValue({
       className={`group/cv inline-flex max-w-full items-center gap-1 ${className}`}
     >
       <span
-        className={`mono text-[12px] text-text ${truncate ? "truncate" : ""}`}
+        className={`mono text-[13px] text-text ${truncate ? "truncate" : "min-w-0 [overflow-wrap:anywhere]"}`}
       >
         {display ?? value}
       </span>
@@ -42,8 +42,10 @@ export default function CopyableValue({
         onClick={copy}
         title={`Copy ${value}`}
         aria-label={`Copy ${display ?? value}`}
-        className={`shrink-0 rounded p-0.5 text-faint transition-opacity hover:text-text ${
-          copied ? "opacity-100" : "opacity-0 group-hover/cv:opacity-100"
+        className={`shrink-0 rounded p-1 text-faint transition-opacity hover:text-text ${
+          copied
+            ? "opacity-100"
+            : "opacity-0 group-hover/cv:opacity-100 pointer-coarse:opacity-100"
         } focus-visible:opacity-100`}
       >
         {copied ? (

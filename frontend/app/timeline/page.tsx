@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { relativeTime, shortTime } from "@/lib/format";
 import { Section, severityDot } from "@/components/Badges";
 import { EmptyState, ErrorState } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import type { DriftEvent, Scan, Severity } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -98,12 +99,10 @@ export default async function TimelinePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-[15px] font-semibold tracking-tight">Timeline</h1>
-        <span className="text-[12px] text-faint">
-          infrastructure events across all drift and scans
-        </span>
-      </div>
+      <PageHeader
+        title="Timeline"
+        description="Infrastructure events across all drift and scans"
+      />
 
       {feed.length === 0 ? (
         <Section>
@@ -118,7 +117,7 @@ export default async function TimelinePage() {
             const day = dayLabel(f.ts);
             const header =
               day !== lastDay ? (
-                <h2 className="pb-1 pt-4 text-[10px] font-medium uppercase tracking-widest text-faint">
+                <h2 className="pb-2 pt-5 text-[14px] font-semibold text-text">
                   {day}
                 </h2>
               ) : null;
@@ -129,7 +128,7 @@ export default async function TimelinePage() {
                 {header}
                 <Link
                   href={f.href}
-                  className="group flex items-center gap-3 rounded-md border-b border-border px-2 py-2.5 transition-colors hover:bg-hover"
+                  className="group flex items-center gap-3 border-b border-border px-2 py-3 transition-colors hover:bg-hover"
                 >
                   {f.severity ? (
                     <span
@@ -148,14 +147,14 @@ export default async function TimelinePage() {
                       }`}
                     />
                   )}
-                  <span className="min-w-0 flex-1 truncate text-[12px] text-text">
-                    {f.title}
-                  </span>
-                  <span className="hidden truncate text-[11px] text-faint md:block">
-                    {f.detail}
+                  <span className="flex min-w-0 flex-1 flex-col gap-x-4 md:flex-row md:items-baseline md:justify-between">
+                    <span className="text-[14px] text-text [overflow-wrap:anywhere]">
+                      {f.title}
+                    </span>
+                    <span className="text-[13px] text-faint">{f.detail}</span>
                   </span>
                   <span
-                    className="w-[70px] shrink-0 text-right text-[11px] text-faint"
+                    className="w-[70px] shrink-0 text-right text-[12px] text-faint"
                     title={shortTime(f.ts)}
                   >
                     {relativeTime(f.ts)}

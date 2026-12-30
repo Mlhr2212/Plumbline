@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  CheckCircle2,
-  GitPullRequest,
-  X,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, GitPullRequest, X } from "lucide-react";
 import type { DriftEvent, RemediationPreview } from "@/lib/types";
 import { severityText } from "@/components/Badges";
 
@@ -76,39 +71,39 @@ export default function RemediationPanel({
       aria-label="Remediation preview"
     >
       <aside
-        className="flex h-full w-full max-w-[420px] flex-col border-l border-border-strong bg-panel"
+        className="flex h-full w-full max-w-[460px] flex-col border-l border-border-strong bg-panel"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h2 className="text-[13px] font-semibold text-text">
+          <h2 className="text-[16px] font-semibold text-text">
             Remediation preview
           </h2>
           <button
             onClick={onClose}
             aria-label="Close remediation preview"
-            className="rounded p-1 text-faint transition-colors hover:bg-hover hover:text-text"
+            className="rounded-md p-1.5 text-muted pointer-coarse:p-3 transition-colors hover:bg-hover hover:text-text"
           >
             <X size={15} />
           </button>
         </header>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-[12px]">
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-[13px]">
           {/* Expected terraform action */}
           <div>
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-faint">
+            <p className="mb-2 text-[13px] font-semibold text-text">
               Expected Terraform action
             </p>
             <div className="flex flex-wrap gap-1.5">
               {preview.terraform_actions.map((a) => (
                 <span
                   key={a}
-                  className="mono rounded-sm border border-border bg-bg px-1.5 py-0.5 text-[11px] text-muted"
+                  className="mono rounded-sm border border-border bg-bg px-1.5 py-0.5 text-[12px] text-muted"
                 >
                   ~ {a}
                 </span>
               ))}
             </div>
-            <p className="mono mt-2 text-[11px] text-muted">
+            <p className="mono mt-2 text-[12px] text-muted">
               {preview.resources_modified} modified ·{" "}
               {preview.resources_destroyed} destroyed ·{" "}
               {preview.resources_replaced} replaced
@@ -117,15 +112,19 @@ export default function RemediationPanel({
 
           {/* Security posture */}
           <div>
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-faint">
+            <p className="mb-2 text-[13px] font-semibold text-text">
               Security posture
             </p>
             <div className="flex items-center gap-3">
-              <span className={`text-[13px] font-medium ${severityText(preview.risk_before)}`}>
+              <span
+                className={`text-[14px] font-medium ${severityText(preview.risk_before)}`}
+              >
                 {preview.risk_before}
               </span>
               <ArrowRight size={13} className="text-faint" />
-              <span className={`text-[13px] font-medium ${severityText(preview.risk_after)}`}>
+              <span
+                className={`text-[14px] font-medium ${severityText(preview.risk_after)}`}
+              >
                 {preview.risk_after}
               </span>
             </div>
@@ -133,7 +132,7 @@ export default function RemediationPanel({
 
           {/* Impact */}
           <div>
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-faint">
+            <p className="mb-2 text-[13px] font-semibold text-text">
               Known impact
             </p>
             <dl className="space-y-1.5">
@@ -160,7 +159,7 @@ export default function RemediationPanel({
 
           {/* Why */}
           <div>
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-faint">
+            <p className="mb-2 text-[13px] font-semibold text-text">
               Assessment
             </p>
             <ul className="space-y-1.5">
@@ -205,22 +204,23 @@ export default function RemediationPanel({
             <button
               onClick={() => setConfirming(true)}
               disabled={drift.status === "RESOLVED"}
-              className="w-full rounded-md bg-accent px-3 py-2 text-[12px] font-medium text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
             >
               Request reconciliation
             </button>
           ) : (
             <div className="rounded-md border border-border-strong bg-bg p-3">
-              <p className="text-[11px] font-medium uppercase tracking-widest text-faint">
+              <p className="text-[12px] font-medium text-faint">
                 Confirm reconciliation
               </p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
                 Terraform will revert{" "}
                 <span className="text-text">
                   {drift.attribute_diffs.length} unauthorized change
                   {drift.attribute_diffs.length === 1 ? "" : "s"}
                 </span>{" "}
-                on <span className="mono text-text">{drift.resource_address}</span>{" "}
+                on{" "}
+                <span className="mono text-text">{drift.resource_address}</span>{" "}
                 (<span className="mono">{drift.environment}</span>) via an{" "}
                 {preview.terraform_actions.join("/")} action. A reviewable
                 proposal is created — nothing applies automatically.
@@ -228,14 +228,14 @@ export default function RemediationPanel({
               <div className="mt-2.5 flex gap-2">
                 <button
                   onClick={() => setConfirming(false)}
-                  className="flex-1 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted transition-colors hover:text-text"
+                  className="btn btn-quiet flex-1"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={reconcile}
                   disabled={busy}
-                  className="flex-1 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-50"
+                  className="btn btn-primary flex-1 disabled:opacity-50"
                 >
                   {busy ? "Requesting…" : "Confirm"}
                 </button>
@@ -243,7 +243,7 @@ export default function RemediationPanel({
             </div>
           )}
           {!preview.eligible_for_auto && (
-            <p className="mt-2 text-center text-[10px] text-faint">
+            <p className="mt-2 text-center text-[12px] text-faint">
               Not eligible for automatic remediation — human review required.
             </p>
           )}

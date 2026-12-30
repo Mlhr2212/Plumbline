@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, CircleHelp, TriangleAlert } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  CircleHelp,
+  TriangleAlert,
+} from "lucide-react";
 import { relativeTime } from "@/lib/format";
 import type { ScanState } from "@/lib/scan-state";
 
@@ -88,9 +93,21 @@ function sentence(s: string) {
 }
 
 const TONES = {
-  healthy: { icon: CheckCircle2, box: "border-healthy/25 bg-healthy/5", text: "text-healthy" },
-  critical: { icon: TriangleAlert, box: "border-critical/30 bg-critical/5", text: "text-critical" },
-  unknown: { icon: CircleHelp, box: "border-border-strong bg-panel", text: "text-muted" },
+  healthy: {
+    icon: CheckCircle2,
+    box: "border-healthy/25 bg-healthy/5",
+    text: "text-healthy",
+  },
+  critical: {
+    icon: TriangleAlert,
+    box: "border-critical/30 bg-critical/5",
+    text: "text-critical",
+  },
+  unknown: {
+    icon: CircleHelp,
+    box: "border-border-strong bg-panel",
+    text: "text-muted",
+  },
 };
 
 function Banner({
@@ -106,16 +123,20 @@ function Banner({
 }) {
   const { icon: Icon, box, text } = TONES[tone];
   return (
-    <div className={`flex flex-wrap items-center gap-3 rounded-md border px-4 py-3.5 ${box}`}>
-      <Icon size={16} className={`shrink-0 ${text}`} aria-hidden />
+    <div
+      className={`flex flex-wrap items-center gap-3 rounded-[10px] border px-4 py-3.5 ${box}`}
+    >
+      <Icon size={20} className={`shrink-0 ${text}`} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-text">{title}</p>
-        <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{detail}</p>
+        <p className="text-[15px] font-semibold text-text">{title}</p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
+          {detail}
+        </p>
       </div>
       {action && (
         <Link
           href={action.href}
-          className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-accent hover:underline"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"
         >
           {action.label} <ArrowRight size={13} />
         </Link>
