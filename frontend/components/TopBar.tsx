@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Menu, Search } from "lucide-react";
 import { relativeTime } from "@/lib/format";
 import type { Overview } from "@/lib/types";
 
@@ -24,22 +24,34 @@ function scanTone(status: string | undefined) {
 export default function TopBar({
   lastScan,
   onOpenPalette,
+  onOpenMenu,
 }: {
   lastScan: Overview["last_scan"];
   onOpenPalette: () => void;
-  onToggleSidebar: () => void;
+  onOpenMenu: () => void;
 }) {
   const pathname = usePathname();
   const segs = pathname.split("/").filter(Boolean);
 
   return (
-    <header className="sticky top-0 z-20 flex h-11 items-center gap-3 border-b border-border bg-nav/95 px-4 backdrop-blur-sm">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-nav/95 px-2 sm:px-4 lg:px-6 backdrop-blur-sm">
+      <button
+        onClick={onOpenMenu}
+        aria-label="Open menu"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-text lg:hidden"
+      >
+        <Menu size={20} />
+      </button>
+
       {/* Breadcrumb */}
       <nav
-        className="flex min-w-0 items-center gap-1 text-[12px] text-faint"
+        className="flex min-w-0 items-center gap-1 text-[13px] text-faint"
         aria-label="Breadcrumb"
       >
-        <Link href="/" className="transition-colors hover:text-muted">
+        <Link
+          href="/"
+          className={`transition-colors hover:text-text ${segs.length ? "hidden sm:inline" : ""}`}
+        >
           PlumbLine
         </Link>
         {segs.map((s, i) => {
@@ -47,15 +59,15 @@ export default function TopBar({
           const last = i === segs.length - 1;
           const label = LABELS[s] ?? (s.length > 12 ? s.slice(0, 8) : s);
           return (
-            <span key={href} className="flex items-center gap-1">
-              <ChevronRight size={11} className="text-faint" />
+            <span key={href} className="flex min-w-0 items-center gap-1">
+              <ChevronRight
+                size={13}
+                className={`shrink-0 text-faint ${i === 0 ? "hidden sm:block" : ""}`}
+              />
               {last ? (
-                <span className="text-muted">{label}</span>
+                <span className="truncate text-text">{label}</span>
               ) : (
-                <Link
-                  href={href}
-                  className="transition-colors hover:text-muted"
-                >
+                <Link href={href} className="transition-colors hover:text-text">
                   {label}
                 </Link>
               )}
@@ -68,7 +80,7 @@ export default function TopBar({
 
       {/* Last scan status */}
       {lastScan && (
-        <span className="hidden items-center gap-1.5 text-[11px] text-faint sm:flex">
+        <span className="hidden shrink-0 items-center gap-1.5 text-[13px] text-faint md:flex">
           <span className={scanTone(lastScan.status)}>
             last scan {lastScan.status.toLowerCase()}
           </span>
@@ -80,12 +92,12 @@ export default function TopBar({
       {/* Search trigger — opens ⌘K palette */}
       <button
         onClick={onOpenPalette}
-        className="flex items-center gap-2 rounded-md border border-border bg-panel px-2.5 py-1 text-[12px] text-faint transition-colors hover:border-border-strong hover:text-muted"
+        className="btn btn-quiet shrink-0 pointer-coarse:min-w-11"
         aria-label="Search and commands (Cmd+K)"
       >
-        <Search size={13} />
+        <Search size={15} />
         <span className="hidden md:inline">Search or command</span>
-        <kbd className="kbd">⌘K</kbd>
+        <kbd className="kbd hidden md:inline-flex">⌘K</kbd>
       </button>
     </header>
   );

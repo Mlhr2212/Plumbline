@@ -6,17 +6,13 @@ import type { DependencySummary } from "@/lib/types";
 import CopyableValue from "@/components/CopyableValue";
 
 /** Compact dependency view — Terraform references only, honestly labeled. */
-export default function DependencyPanel({
-  deps,
-}: {
-  deps: DependencySummary;
-}) {
+export default function DependencyPanel({ deps }: { deps: DependencySummary }) {
   const [showEdges, setShowEdges] = useState(false);
   const count = deps.direct_dependents.length;
 
   if (count === 0 && deps.transitive_dependents.length === 0) {
     return (
-      <p className="text-[12px] leading-relaxed text-faint">
+      <p className="text-[13px] leading-relaxed text-faint">
         No Terraform-declared dependents — nothing in the configuration
         references this resource.
       </p>
@@ -24,8 +20,8 @@ export default function DependencyPanel({
   }
 
   return (
-    <div className="text-[12px]">
-      <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-faint">
+    <div className="text-[13px]">
+      <p className="mb-2 text-[12px] font-medium text-faint">
         Used by — {count} dependent{count === 1 ? "" : "s"}
       </p>
       <ul className="space-y-1.5">
@@ -45,7 +41,7 @@ export default function DependencyPanel({
           <button
             onClick={() => setShowEdges(!showEdges)}
             aria-expanded={showEdges}
-            className="mt-2.5 flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-text"
+            className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-text"
           >
             Relationship evidence
             <ChevronDown
@@ -60,14 +56,14 @@ export default function DependencyPanel({
                   key={i}
                   className="rounded-md border border-border bg-bg px-2.5 py-1.5"
                 >
-                  <span className="mono text-[10px] text-muted">
+                  <span className="mono text-[12px] text-muted">
                     {e.dependent}
                   </span>
-                  <span className="mx-1.5 text-[10px] text-faint">→</span>
-                  <span className="mono text-[10px] text-muted">
+                  <span className="mx-1.5 text-[12px] text-faint">→</span>
+                  <span className="mono text-[12px] text-muted">
                     {e.dependency}
                   </span>
-                  <div className="mt-0.5 text-[10px] text-faint">
+                  <div className="mt-0.5 text-[12px] text-faint">
                     via <span className="mono">{e.via ?? "reference"}</span> ·{" "}
                     {e.evidence === "TERRAFORM_REFERENCE"
                       ? "terraform reference"
@@ -80,7 +76,7 @@ export default function DependencyPanel({
         </>
       )}
 
-      <p className="mt-3 text-[10px] leading-relaxed text-faint">
+      <p className="mt-3 text-[12px] leading-relaxed text-faint">
         {deps.evidence_note}
       </p>
     </div>

@@ -29,7 +29,8 @@ export default async function DriftDetailPage({
     );
   const idx = sorted.findIndex((d) => d.id === id);
   const prevId = idx > 0 ? sorted[idx - 1].id : null;
-  const nextId = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1].id : null;
+  const nextId =
+    idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1].id : null;
 
   return (
     <IncidentView

@@ -7,7 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import Sidebar from "./Sidebar";
+import Sidebar, { MobileNav } from "./Sidebar";
 import TopBar from "./TopBar";
 import CommandPalette from "./CommandPalette";
 import type { Overview } from "@/lib/types";
@@ -38,6 +38,7 @@ export default function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Restore sidebar preference locally.
   useEffect(() => {
@@ -90,17 +91,13 @@ export default function AppShell({
             <TopBar
               lastScan={lastScan}
               onOpenPalette={() => setPaletteOpen(true)}
-              onToggleSidebar={toggleSidebar}
+              onOpenMenu={() => setMenuOpen(true)}
             />
           )}
-          <main
-            className={`min-w-0 flex-1 ${
-              focusMode ? "bg-bg" : ""
-            }`}
-          >
+          <main className={`min-w-0 flex-1 ${focusMode ? "bg-bg" : ""}`}>
             <div
-              className={`mx-auto px-6 py-6 ${
-                focusMode ? "max-w-[1440px]" : "max-w-[1200px]"
+              className={`mx-auto px-4 py-5 sm:px-6 sm:py-7 ${
+                focusMode ? "max-w-[1440px]" : "max-w-[1280px]"
               }`}
             >
               {children}
@@ -108,9 +105,14 @@ export default function AppShell({
           </main>
         </div>
       </div>
-      {paletteOpen && (
-        <CommandPalette onClose={() => setPaletteOpen(false)} />
+      {menuOpen && (
+        <MobileNav
+          onClose={() => setMenuOpen(false)}
+          apiOk={apiOk}
+          environment={env}
+        />
       )}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </ShellContext.Provider>
   );
 }

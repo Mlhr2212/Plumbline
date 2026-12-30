@@ -32,7 +32,7 @@ export function SeverityBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${SEVERITY_TEXT[severity]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[14px] font-medium ${SEVERITY_TEXT[severity]}`}
       title={score !== undefined ? `Risk score ${score}/100` : undefined}
     >
       <span
@@ -69,7 +69,7 @@ export function StatusPill({ status }: { status: DriftStatus }) {
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-panel px-2 py-0.5 text-[11px] font-medium ${s.text}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-panel px-2 py-0.5 text-[12px] font-medium ${s.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden />
       {statusLabel(status)}
@@ -93,18 +93,14 @@ export function Section({
   padded?: boolean;
 }) {
   return (
-    <section
-      className={`overflow-hidden rounded-md border border-border bg-panel ${className}`}
-    >
+    <section className={`surface overflow-hidden ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
-          <h3 className="text-[11px] font-medium uppercase tracking-widest text-muted">
-            {title}
-          </h3>
+        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <h3 className="text-[14px] font-semibold text-text">{title}</h3>
           {action}
         </header>
       )}
-      <div className={padded ? "px-4 py-3" : ""}>{children}</div>
+      <div className={padded ? "p-4" : ""}>{children}</div>
     </section>
   );
 }

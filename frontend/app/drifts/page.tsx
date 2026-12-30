@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 import DriftExplorer from "@/components/DriftExplorer";
 import { ErrorState } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +22,10 @@ export default async function DriftsPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-[15px] font-semibold tracking-tight">Drift</h1>
-        <span className="text-[12px] text-faint">
-          every out-of-band change Terraform observed, as an incident
-        </span>
-      </div>
+      <PageHeader
+        title="Drift"
+        description="Every out-of-band change Terraform observed, as an incident"
+      />
       {page ? (
         <DriftExplorer items={page.items} />
       ) : (

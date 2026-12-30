@@ -228,7 +228,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-[14vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-3 pt-[8vh] sm:pt-[14vh]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -245,8 +245,8 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="Search resources, drift events, scans — or type a command"
-            className="h-11 flex-1 bg-transparent text-[13px] text-text outline-none placeholder:text-faint"
+            placeholder="Search resources, drift, scans"
+            className="h-12 min-w-0 flex-1 bg-transparent text-[14px] text-text outline-none placeholder:text-faint"
             aria-label="Search"
             role="combobox"
             aria-expanded="true"
@@ -258,13 +258,13 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         <div
           id="palette-list"
           ref={listRef}
-          className="max-h-[340px] overflow-y-auto py-1.5"
+          className="max-h-[min(400px,60dvh)] overflow-y-auto py-1.5"
           role="listbox"
         >
           {items.map((it, i) => {
             const header =
               it.group !== lastGroup ? (
-                <div className="px-4 pb-1 pt-2.5 text-[10px] font-medium uppercase tracking-widest text-faint">
+                <div className="px-4 pb-1 pt-2.5 text-[12px] font-medium text-faint">
                   {it.group}
                 </div>
               ) : null;
@@ -279,19 +279,19 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
                   aria-selected={i === cursor}
                   onMouseEnter={() => setCursor(i)}
                   onClick={it.onSelect}
-                  className={`flex w-full items-center gap-3 px-4 py-2 text-left transition-colors ${
+                  className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                     i === cursor ? "bg-selected" : ""
                   }`}
                 >
                   <Icon size={14} className="shrink-0 text-faint" />
                   <span className="min-w-0 flex-1">
                     <span
-                      className={`block truncate text-[13px] text-text ${it.mono ? "mono" : ""}`}
+                      className={`block truncate text-[14px] text-text ${it.mono ? "mono" : ""}`}
                     >
                       {it.title}
                     </span>
                     {it.detail && (
-                      <span className="block truncate text-[11px] text-faint">
+                      <span className="block truncate text-[12px] text-faint">
                         {it.detail}
                       </span>
                     )}
@@ -304,13 +304,13 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             );
           })}
           {items.length === 0 && (
-            <p className="px-4 py-8 text-center text-[12px] text-faint">
+            <p className="px-4 py-8 text-center text-[13px] text-faint">
               Nothing matches{index?.unavailable ? " — API unreachable" : ""}.
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-border px-4 py-2 text-[10px] text-faint">
+        <div className="hidden items-center gap-4 border-t border-border px-4 py-2 md:flex text-[12px] text-faint">
           <span>
             <kbd className="kbd">↑↓</kbd> navigate
           </span>

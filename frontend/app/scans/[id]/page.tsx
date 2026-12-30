@@ -26,40 +26,116 @@ export default async function ScanDetailPage({
     : "—";
 
   const fields: [string, React.ReactNode][] = [
-    ["Status", <span key="s" className={scan.status === "COMPLETED" ? "text-healthy" : scan.status === "FAILED" ? "text-critical" : "text-medium"}>{scan.status.toLowerCase()}</span>],
-    ["Environment", <span key="e" className="mono">{scan.environment}</span>],
-    ["Repository", <span key="r" className="mono">{scan.repository || "—"}</span>],
-    ["Commit", scan.commit_sha ? <CopyableValue key="c" value={scan.commit_sha} display={scan.commit_sha.slice(0, 10)} /> : "—"],
-    ["Workspace", <span key="w" className="mono">{scan.workspace}</span>],
-    ["Regions", <span key="rg" className="mono">{scan.regions.join(", ")}</span>],
-    ["Account", <span key="a" className="mono">{scan.account_id}</span>],
-    ["Terraform", <span key="t" className="mono">{scan.terraform_version ?? "—"} (plan fmt {scan.plan_format_version ?? "—"})</span>],
-    ["Exit code", <span key="x" className="mono" title="0 = clean, 1 = error, 2 = changes present">{scan.terraform_exit_code ?? "—"}</span>],
+    [
+      "Status",
+      <span
+        key="s"
+        className={
+          scan.status === "COMPLETED"
+            ? "text-healthy"
+            : scan.status === "FAILED"
+              ? "text-critical"
+              : "text-medium"
+        }
+      >
+        {scan.status.toLowerCase()}
+      </span>,
+    ],
+    [
+      "Environment",
+      <span key="e" className="mono">
+        {scan.environment}
+      </span>,
+    ],
+    [
+      "Repository",
+      <span key="r" className="mono">
+        {scan.repository || "—"}
+      </span>,
+    ],
+    [
+      "Commit",
+      scan.commit_sha ? (
+        <CopyableValue
+          key="c"
+          value={scan.commit_sha}
+          display={scan.commit_sha.slice(0, 10)}
+        />
+      ) : (
+        "—"
+      ),
+    ],
+    [
+      "Workspace",
+      <span key="w" className="mono">
+        {scan.workspace}
+      </span>,
+    ],
+    [
+      "Regions",
+      <span key="rg" className="mono">
+        {scan.regions.join(", ")}
+      </span>,
+    ],
+    [
+      "Account",
+      <span key="a" className="mono">
+        {scan.account_id}
+      </span>,
+    ],
+    [
+      "Terraform",
+      <span key="t" className="mono">
+        {scan.terraform_version ?? "—"} (plan fmt{" "}
+        {scan.plan_format_version ?? "—"})
+      </span>,
+    ],
+    [
+      "Exit code",
+      <span
+        key="x"
+        className="mono"
+        title="0 = clean, 1 = error, 2 = changes present"
+      >
+        {scan.terraform_exit_code ?? "—"}
+      </span>,
+    ],
     ["Started", shortTime(scan.started_at)],
     ["Duration", dur],
-    ["Plan hash", scan.plan_hash ? <CopyableValue key="p" value={scan.plan_hash} display={`${scan.plan_hash.slice(0, 16)}…`} /> : "—"],
+    [
+      "Plan hash",
+      scan.plan_hash ? (
+        <CopyableValue
+          key="p"
+          value={scan.plan_hash}
+          display={`${scan.plan_hash.slice(0, 16)}…`}
+        />
+      ) : (
+        "—"
+      ),
+    ],
   ];
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h1 className="mono text-[15px] font-semibold tracking-tight">
-          scan {scan.id.slice(0, 8)}
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h1 className="mono text-[22px] font-semibold tracking-tight">
+          Scan {scan.id.slice(0, 8)}
         </h1>
-        <span className="text-[12px] text-faint">
+        <span className="text-[13px] text-faint">
           {relativeTime(scan.started_at)}
         </span>
       </div>
 
       {scan.error && (
-        <div className="rounded-md border border-critical/30 bg-critical/5 px-4 py-3 text-[12px] text-critical">
+        <div className="rounded-md border border-critical/30 bg-critical/5 px-4 py-3 text-[13px] text-critical">
           {scan.error}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section title="Scan metadata">
-          <dl className="space-y-2 text-[12px]">
+          <dl className="space-y-2 text-[13px]">
             {fields.map(([k, v]) => (
               <div key={k} className="flex items-center justify-between gap-4">
                 <dt className="text-faint">{k}</dt>
@@ -99,10 +175,10 @@ export default async function ScanDetailPage({
                 <li key={d.id}>
                   <Link
                     href={`/drifts/${d.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hover"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 transition-colors hover:bg-hover"
                   >
                     <SeverityBadge severity={d.severity} score={d.risk_score} />
-                    <span className="mono min-w-0 flex-1 truncate text-[12px] text-text">
+                    <span className="mono order-first w-full truncate text-[13px] text-text sm:order-none sm:w-0 sm:flex-1">
                       {d.resource_address}
                     </span>
                     <StatusPill status={d.status} />

@@ -96,11 +96,11 @@ export default function IncidentActions({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
       {actionable && (
         <button
           onClick={onOpenRemediation}
-          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+          className="btn btn-primary max-sm:flex-1"
         >
           <Wrench size={13} /> Review remediation
         </button>
@@ -111,7 +111,7 @@ export default function IncidentActions({
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
           aria-label="More actions"
-          className="rounded-md border border-border bg-panel p-1.5 text-muted transition-colors hover:text-text"
+          className="btn btn-quiet"
         >
           <MoreHorizontal size={15} />
         </button>
@@ -121,7 +121,7 @@ export default function IncidentActions({
               <button
                 onClick={() => act("acknowledge")}
                 disabled={busy !== null}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+                className="menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-hover hover:text-text"
               >
                 <ShieldCheck size={13} /> Mark investigating
               </button>
@@ -131,14 +131,14 @@ export default function IncidentActions({
                 <button
                   onClick={() => act("accept")}
                   disabled={busy !== null}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+                  className="menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-hover hover:text-text"
                 >
                   <Check size={13} /> Accept drift
                 </button>
                 <button
                   onClick={() => act("ignore")}
                   disabled={busy !== null}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+                  className="menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-hover hover:text-text"
                 >
                   <EyeOff size={13} /> Ignore
                 </button>
@@ -146,7 +146,7 @@ export default function IncidentActions({
             )}
             <button
               onClick={copyLink}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-muted transition-colors hover:bg-hover hover:text-text"
+              className="menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-hover hover:text-text"
             >
               {copied ? (
                 <Check size={13} className="text-healthy" />
@@ -159,7 +159,7 @@ export default function IncidentActions({
         )}
       </div>
       {notice && (
-        <span className="text-[11px] text-muted" role="status">
+        <span className="text-[12px] text-muted" role="status">
           {notice}
         </span>
       )}

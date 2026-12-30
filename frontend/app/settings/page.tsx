@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 import { Section } from "@/components/Badges";
 import { ErrorState } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -17,16 +18,14 @@ export default async function SettingsPage() {
 
   return (
     <div className="max-w-[720px] space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-[15px] font-semibold tracking-tight">Settings</h1>
-        <span className="text-[12px] text-faint">
-          deployment info and keyboard reference
-        </span>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Deployment info and keyboard reference"
+      />
 
       {health ? (
         <Section title="Connection">
-          <dl className="space-y-2 text-[12px]">
+          <dl className="space-y-2 text-[13px]">
             <div className="flex justify-between">
               <dt className="text-faint">Backend status</dt>
               <dd className="flex items-center gap-1.5 text-healthy">
@@ -55,7 +54,7 @@ export default async function SettingsPage() {
       )}
 
       <Section title="Environment">
-        <dl className="space-y-2 text-[12px]">
+        <dl className="space-y-2 text-[13px]">
           <div className="flex justify-between">
             <dt className="text-faint">Monitored environment</dt>
             <dd className="mono text-text">sandbox (dev)</dd>
@@ -78,10 +77,10 @@ export default async function SettingsPage() {
       </Section>
 
       <Section title="Keyboard shortcuts">
-        <dl className="space-y-2 text-[12px]">
+        <dl className="space-y-2 text-[13px]">
           {SHORTCUTS.map(([k, desc]) => (
             <div key={k} className="flex items-center gap-4">
-              <dt className="w-[110px] shrink-0">
+              <dt className="w-[130px]">
                 <kbd className="kbd">{k}</kbd>
               </dt>
               <dd className="text-muted">{desc}</dd>
@@ -91,9 +90,9 @@ export default async function SettingsPage() {
       </Section>
 
       <Section title="About">
-        <p className="text-[12px] leading-relaxed text-muted">
-          PlumbLine detects out-of-band AWS changes by consuming Terraform
-          plan JSON — it reads what Terraform already compared, then adds
+        <p className="text-[13px] leading-relaxed text-muted">
+          PlumbLine detects out-of-band AWS changes by consuming Terraform plan
+          JSON — it reads what Terraform already compared, then adds
           attribution, replay, and safe remediation. It never replaces
           Terraform&apos;s diff engine and never applies changes without a
           human-reviewed proposal.

@@ -94,11 +94,11 @@ function FieldLine({ f }: { f: RuleField }) {
   const publicAfter = f.field.includes("cidr") && isPublicCidr(f.after);
   const publicBefore = f.field.includes("cidr") && isPublicCidr(f.before);
   return (
-    <div className="flex items-baseline gap-3 px-3 py-1">
-      <span className="mono w-[140px] shrink-0 text-[11px] text-faint">
+    <div className="flex flex-wrap items-baseline gap-x-3 px-3 py-1.5">
+      <span className="mono w-full shrink-0 text-[12px] text-faint sm:w-[140px]">
         {f.field}
       </span>
-      <span className="mono min-w-0 flex-1 text-[12px]">
+      <span className="mono min-w-0 flex-1 text-[13px] [overflow-wrap:anywhere]">
         {f.change === "modified" ? (
           <>
             <span
@@ -109,22 +109,30 @@ function FieldLine({ f }: { f: RuleField }) {
               {fmtValue(f.before)}
             </span>
             <span className="mx-2 text-faint">→</span>
-            <span className={publicAfter ? "font-medium text-critical" : "text-text"}>
+            <span
+              className={
+                publicAfter ? "font-medium text-critical" : "text-text"
+              }
+            >
               {fmtValue(f.after)}
             </span>
           </>
         ) : f.change === "added" ? (
-          <span className={publicAfter ? "font-medium text-critical" : "text-healthy"}>
+          <span
+            className={
+              publicAfter ? "font-medium text-critical" : "text-healthy"
+            }
+          >
             + {fmtValue(f.after)}
           </span>
         ) : (
-          <span className={publicBefore ? "text-critical" : "text-critical/80"}>
+          <span className={publicBefore ? "text-critical" : "text-critical"}>
             − {fmtValue(f.before)}
           </span>
         )}
       </span>
       {publicAfter && (
-        <span className="shrink-0 rounded-sm bg-critical/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-critical">
+        <span className="shrink-0 rounded-sm bg-critical/15 px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-critical">
           public
         </span>
       )}
@@ -134,9 +142,7 @@ function FieldLine({ f }: { f: RuleField }) {
 
 function SecurityGroupDiff({ diffs }: { diffs: AttributeDiff[] }) {
   const rules = useMemo(() => [...groupSgRules(diffs).values()], [diffs]);
-  const other = diffs.filter(
-    (d) => !/^(ingress|egress)\[\d+\]/.test(d.path),
-  );
+  const other = diffs.filter((d) => !/^(ingress|egress)\[\d+\]/.test(d.path));
   const anyPublic = diffs.some(
     (d) => d.change_type !== "removed" && isPublicCidr(d.after),
   );
@@ -145,8 +151,8 @@ function SecurityGroupDiff({ diffs }: { diffs: AttributeDiff[] }) {
     <div>
       {anyPublic && (
         <div className="mb-3 flex items-center gap-2 rounded-md border border-critical/30 bg-critical/5 px-3 py-2">
-          <AlertTriangle size={13} className="text-critical" />
-          <span className="text-[12px] font-medium text-critical">
+          <AlertTriangle size={15} className="shrink-0 text-critical" />
+          <span className="text-[13px] font-medium text-critical">
             Public exposure introduced — a rule now allows traffic from
             0.0.0.0/0
           </span>
@@ -159,11 +165,11 @@ function SecurityGroupDiff({ diffs }: { diffs: AttributeDiff[] }) {
             className="overflow-hidden rounded-md border border-border bg-bg"
           >
             <div className="flex items-center gap-2 border-b border-border bg-elevated px-3 py-1.5">
-              <span className="mono text-[11px] text-muted">
+              <span className="mono text-[12px] text-muted">
                 {r.direction}[{r.idx}]
               </span>
               <span
-                className={`rounded-sm px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
+                className={`rounded-sm px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider ${
                   r.allAdded
                     ? "bg-healthy/15 text-healthy"
                     : r.allRemoved
@@ -201,8 +207,8 @@ function tryParsePolicy(v: unknown): {
 }
 
 function IamPolicyDiff({ diffs }: { diffs: AttributeDiff[] }) {
-  const policyDiff = diffs.find(
-    (d) => /policy|document|assume_role/.test(d.path),
+  const policyDiff = diffs.find((d) =>
+    /policy|document|assume_role/.test(d.path),
   );
   const after = policyDiff ? tryParsePolicy(policyDiff.after) : null;
   const before = policyDiff ? tryParsePolicy(policyDiff.before) : null;
@@ -210,18 +216,17 @@ function IamPolicyDiff({ diffs }: { diffs: AttributeDiff[] }) {
 
   const stmts = after?.Statement ?? [];
   const wildcards = stmts.some(
-    (s) =>
-      s.Effect === "Allow" &&
-      (s.Action === "*" || s.Resource === "*"),
+    (s) => s.Effect === "Allow" && (s.Action === "*" || s.Resource === "*"),
   );
 
   return (
     <div>
       {wildcards && (
         <div className="mb-3 flex items-center gap-2 rounded-md border border-critical/30 bg-critical/5 px-3 py-2">
-          <AlertTriangle size={13} className="text-critical" />
-          <span className="text-[12px] font-medium text-critical">
-            Wildcard permission in policy — Action or Resource is <span className="mono">*</span>
+          <AlertTriangle size={15} className="shrink-0 text-critical" />
+          <span className="text-[13px] font-medium text-critical">
+            Wildcard permission in policy — Action or Resource is{" "}
+            <span className="mono">*</span>
           </span>
         </div>
       )}
@@ -232,16 +237,16 @@ function IamPolicyDiff({ diffs }: { diffs: AttributeDiff[] }) {
             className="overflow-hidden rounded-md border border-border bg-bg"
           >
             <div className="border-b border-border bg-elevated px-3 py-1.5">
-              <span className="text-[11px] font-medium text-muted">
+              <span className="text-[12px] font-medium text-muted">
                 Statement {i + 1}
                 {before && !before.Statement?.[i] && (
-                  <span className="ml-2 rounded-sm bg-healthy/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-healthy">
+                  <span className="ml-2 rounded-sm bg-healthy/15 px-1.5 py-0.5 text-[12px] font-semibold uppercase text-healthy">
                     added
                   </span>
                 )}
               </span>
             </div>
-            <dl className="space-y-1 px-3 py-2 text-[12px]">
+            <dl className="space-y-1 px-3 py-2 text-[13px]">
               <div className="flex gap-3">
                 <dt className="mono w-[70px] text-faint">Effect</dt>
                 <dd
@@ -282,21 +287,27 @@ function GenericTable({
     <div
       className={`overflow-hidden rounded-md border border-border bg-bg ${className}`}
     >
-      <table className="w-full text-left">
+      <table className="rtable">
         <thead>
-          <tr className="border-b border-border bg-elevated text-[10px] font-medium uppercase tracking-widest text-faint">
-            <th className="px-3 py-1.5">Attribute</th>
-            <th className="px-3 py-1.5">Was</th>
-            <th className="px-3 py-1.5">Now</th>
+          <tr className="border-b border-border">
+            <th>Attribute</th>
+            <th>Was</th>
+            <th>Now</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {diffs.map((d, i) => (
             <tr key={i}>
-              <td className="mono px-3 py-1.5 text-[11px] text-muted">
+              <td
+                data-label="Attribute"
+                className="mono align-top md:[overflow-wrap:anywhere] text-[12px] text-muted"
+              >
                 {d.path}
               </td>
-              <td className="mono px-3 py-1.5 text-[11px] text-faint">
+              <td
+                data-label="Was"
+                className="mono align-top md:[overflow-wrap:anywhere] text-[12px] text-faint"
+              >
                 {d.change_type === "added" ? (
                   <span className="text-faint">—</span>
                 ) : d.sensitive ? (
@@ -305,7 +316,10 @@ function GenericTable({
                   fmtValue(d.before)
                 )}
               </td>
-              <td className="mono px-3 py-1.5 text-[11px]">
+              <td
+                data-label="Now"
+                className="mono align-top md:[overflow-wrap:anywhere] text-[12px]"
+              >
                 {d.change_type === "removed" ? (
                   <span className="text-critical">removed</span>
                 ) : d.sensitive ? (
@@ -334,29 +348,29 @@ export default function ResourceDiff({
   const isSG = resourceType === "aws_security_group";
   const isIam = resourceType.startsWith("aws_iam");
   const hasStructured = isSG || isIam;
-  const [view, setView] = useState<View>(
-    hasStructured ? "structured" : "all",
-  );
+  const [view, setView] = useState<View>(hasStructured ? "structured" : "all");
 
   const views: { id: View; label: string }[] = [
-    ...(hasStructured ? [{ id: "structured" as View, label: "Structured" }] : []),
-    { id: "all", label: "All changed attributes" },
+    ...(hasStructured
+      ? [{ id: "structured" as View, label: "Structured" }]
+      : []),
+    { id: "all", label: "All attributes" },
     { id: "raw", label: "Raw JSON" },
   ];
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-1" role="tablist">
+      <div className="mb-4 flex flex-wrap items-center gap-1" role="tablist">
         {views.map((v) => (
           <button
             key={v.id}
             role="tab"
             aria-selected={view === v.id}
             onClick={() => setView(v.id)}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`btn ${
               view === v.id
                 ? "bg-elevated text-text"
-                : "text-faint hover:text-muted"
+                : "text-muted hover:text-text"
             }`}
           >
             {v.label}
@@ -368,7 +382,7 @@ export default function ResourceDiff({
       {view === "structured" && isIam && <IamPolicyDiff diffs={diffs} />}
       {view === "all" && <GenericTable diffs={diffs} />}
       {view === "raw" && (
-        <pre className="mono max-h-[360px] overflow-auto rounded-md border border-border bg-bg p-3 text-[11px] leading-relaxed text-muted">
+        <pre className="mono max-h-[360px] overflow-auto rounded-md border border-border bg-bg p-3 text-[12px] leading-relaxed text-muted">
           {JSON.stringify(diffs, null, 2)}
         </pre>
       )}

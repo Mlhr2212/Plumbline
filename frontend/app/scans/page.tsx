@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { relativeTime } from "@/lib/format";
 import { Section } from "@/components/Badges";
 import { EmptyState, ErrorState } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -27,65 +28,74 @@ export default async function ScansPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-[15px] font-semibold tracking-tight">Scans</h1>
-        <span className="text-[12px] text-faint">
-          every Terraform plan PlumbLine ingested
-        </span>
-      </div>
+      <PageHeader
+        title="Scans"
+        description="Every Terraform plan PlumbLine ingested"
+      />
 
       <Section padded={false}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="rtable">
             <thead>
-              <tr className="border-b border-border text-[10px] font-medium uppercase tracking-widest text-faint">
-                <th className="px-3 py-2">Scan</th>
-                <th className="px-3 py-2">Env</th>
-                <th className="px-3 py-2">Commit</th>
-                <th className="px-3 py-2">Started</th>
-                <th className="px-3 py-2">Duration</th>
-                <th className="px-3 py-2 text-right">Detected</th>
-                <th className="px-3 py-2 text-right">Resolved</th>
-                <th className="px-3 py-2">Status</th>
+              <tr className="border-b border-border">
+                <th>Scan</th>
+                <th>Env</th>
+                <th>Commit</th>
+                <th>Started</th>
+                <th>Duration</th>
+                <th className="text-right">Detected</th>
+                <th className="text-right">Resolved</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {scans.items.map((s) => (
-                <tr
-                  key={s.id}
-                  className="transition-colors hover:bg-hover"
-                >
-                  <td className="px-3 py-2">
+                <tr key={s.id} className="transition-colors hover:bg-hover">
+                  <td data-label="Scan">
                     <Link
                       href={`/scans/${s.id}`}
-                      className="mono text-[12px] text-text hover:text-accent"
+                      className="mono text-[14px] font-medium text-text hover:text-accent md:text-[13px]"
                     >
                       {s.id.slice(0, 8)}
                     </Link>
                   </td>
-                  <td className="mono px-3 py-2 text-[11px] text-muted">
+                  <td data-label="Env" className="mono text-[12px] text-muted">
                     {s.environment}
                   </td>
-                  <td className="mono px-3 py-2 text-[11px] text-muted">
+                  <td
+                    data-label="Commit"
+                    className="mono text-[12px] text-muted"
+                  >
                     {s.commit_sha.slice(0, 7)}
                   </td>
-                  <td className="px-3 py-2 text-[11px] text-faint">
+                  <td data-label="Started" className="text-[12px] text-faint">
                     {relativeTime(s.started_at)}
                   </td>
-                  <td className="mono px-3 py-2 text-[11px] text-muted">
+                  <td
+                    data-label="Duration"
+                    className="mono text-[12px] text-muted"
+                  >
                     {duration(s)}
                   </td>
-                  <td className="px-3 py-2 text-right text-[12px] tabular-nums">
-                    <span className={s.drift_detected ? "text-text" : "text-faint"}>
+                  <td
+                    data-label="Detected"
+                    className="md:text-right text-[13px] tabular-nums"
+                  >
+                    <span
+                      className={s.drift_detected ? "text-text" : "text-faint"}
+                    >
                       {s.drift_detected}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right text-[12px] tabular-nums text-faint">
+                  <td
+                    data-label="Resolved"
+                    className="md:text-right text-[13px] tabular-nums text-faint"
+                  >
                     {s.drift_resolved}
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-label="Status">
                     <span
-                      className={`text-[11px] font-medium ${statusTone(s.status)}`}
+                      className={`text-[12px] font-medium ${statusTone(s.status)}`}
                     >
                       {s.status.toLowerCase()}
                     </span>
