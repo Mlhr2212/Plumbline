@@ -75,8 +75,23 @@ export default async function ScanDetailPage({
         >
           {produced.length === 0 ? (
             <EmptyState
-              title="No drift detected by this scan"
-              hint="The plan's resource_drift was empty — infrastructure matched the baseline."
+              {...(scan.status === "COMPLETED"
+                ? scan.drift_detected === 0
+                  ? {
+                      title: "No drift detected by this scan",
+                      hint: "The plan's resource_drift was empty — infrastructure matched the baseline.",
+                    }
+                  : {
+                      title: "No drift events to show here",
+                      hint: `This scan found ${scan.drift_detected} drifted, but a later scan has since updated those events.`,
+                    }
+                : {
+                    title: "This scan didn't check for drift",
+                    hint:
+                      scan.status === "FAILED"
+                        ? "It failed before finishing, so drift may still exist."
+                        : "It hasn't finished yet.",
+                  })}
             />
           ) : (
             <ul className="divide-y divide-border">
