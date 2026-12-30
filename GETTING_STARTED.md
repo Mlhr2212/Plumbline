@@ -125,11 +125,13 @@ Prereqs: an AWS sandbox account (NOT production), Terraform ≥1.5, AWS CLI.
    - Secret `PLUMBLINE_INGEST_SECRET` → any long random string (same value goes in the backend `.env`)
    - Variable `PLUMBLINE_API_URL` → where the backend is reachable
 
-   The `drift-scan` workflow now runs hourly.
+   Run the `drift-scan` workflow from the Actions tab. Its schedule is paused;
+   to scan automatically, uncomment `schedule` in
+   `.github/workflows/drift-scan.yml`.
 
 5. **Make a mess on purpose** — in the AWS console, edit the
    `plumbline-sandbox-web` security group and add inbound TCP 22 from
-   `0.0.0.0/0`. Within the hour, PlumbLine reports a HIGH-severity drift
+   `0.0.0.0/0`. Run `drift-scan` again and PlumbLine reports a HIGH-severity drift
    incident with a Drift Replay timeline — and if CloudTrail is enabled, the
    IAM identity that made the change.
 

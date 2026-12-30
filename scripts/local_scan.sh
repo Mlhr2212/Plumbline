@@ -20,6 +20,9 @@ TF_BIN="${TF_BIN:-terraform}"
 
 cd "$TF_DIR"
 
+# Plan files can contain secrets: remove them however the script ends.
+trap 'rm -f plumbline.tfplan plumbline.tfplan.json' EXIT
+
 echo "==> $TF_BIN init"
 "$TF_BIN" init -input=false -no-color >/dev/null
 
@@ -34,7 +37,6 @@ if [ "$code" -eq 1 ]; then
 fi
 
 "$TF_BIN" show -json plumbline.tfplan > plumbline.tfplan.json
-rm -f plumbline.tfplan
 
 echo "==> ingesting into $API_URL"
 python3 - "$API_URL" "$ENVIRONMENT" "$code" <<'PYEOF'
@@ -68,12 +70,11 @@ body = json.dumps({"environment": environment,
 try:
     with urllib.request.urlopen(urllib.request.Request(
             f"{api_url.rstrip('/')}/api/v1/scans/ingest", data=body,
-            headers={"Content-Type": "application/json"}, timeout=60)) as resp:
+            headers={"Content-Type": "application/json"}), timeout=60) as resp:
         print(f"ingest ok ({resp.status}): {resp.read().decode()[:400]}")
 except urllib.error.HTTPError as e:
     print(f"ingest failed ({e.code}): {e.read().decode()[:400]}", file=sys.stderr)
     sys.exit(1)
 PYEOF
 
-rm -f plumbline.tfplan.json
 echo "==> done — view results at ${API_URL/8000/3000}"
