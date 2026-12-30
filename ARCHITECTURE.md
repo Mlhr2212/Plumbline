@@ -13,7 +13,7 @@ investigation.
 ```mermaid
 flowchart LR
     subgraph CI["GitHub Actions"]
-        WF["drift-scan.yml<br/>hourly / dispatch / PR"]
+        WF["drift-scan.yml<br/>dispatch / PR (schedule paused)"]
     end
     subgraph AWS["AWS account"]
         OIDC["OIDC provider<br/>+ read-only scanner role"]

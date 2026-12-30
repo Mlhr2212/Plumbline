@@ -11,7 +11,7 @@ CloudTrail evidence, and drives reconciliation through reviewable workflows.
 
 ```mermaid
 flowchart TB
-    subgraph CI["GitHub Actions · hourly"]
+    subgraph CI["GitHub Actions · on demand"]
         PLAN["terraform init / plan<br/>-detailed-exitcode"] --> JSON["terraform show -json"]
         JSON --> SIGN["ingest_plan.py<br/>HMAC-SHA256 signed"]
     end
@@ -207,7 +207,7 @@ terraform/sandbox/  small demo env (SG+EC2+S3+IAM+Lambda) for real drift
 terraform/plumbline/ platform infra (DynamoDB, S3, OIDC scanner role, API role)
 scripts/ingest_plan.py  stdlib-only HMAC-signed plan uploader for CI
 scripts/local_scan.sh   one-command private scan: plan → ingest → done
-.github/workflows/drift-scan.yml  scheduled scan via GitHub OIDC
+.github/workflows/drift-scan.yml  scan via GitHub OIDC (manual; schedule paused)
 ```
 
 ## Local development
@@ -270,7 +270,7 @@ curl localhost:8000/api/v1/drifts
   artifact read, `cloudtrail:LookupEvents`).
 - `terraform/sandbox` applies a small, intentionally drifty resource set —
   e.g. an SG allowing only HTTPS. Add `tcp/22 0.0.0.0/0` in the console and
-  the next scheduled scan produces a classified, attributed drift incident.
+  the next `drift-scan` run produces a classified, attributed drift incident.
 - Backend runs wherever Python runs (EC2 + instance profile is the reference
   target). Set `PLUMBLINE_STORAGE_BACKEND=dynamodb` + env vars per
   `.env.example`. Detection is read-only; remediation is a separate IAM
