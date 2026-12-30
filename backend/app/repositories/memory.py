@@ -11,6 +11,7 @@ from app.domain.models import (
 
 _ACTIVE = {DriftStatus.OPEN, DriftStatus.ACKNOWLEDGED,
            DriftStatus.REMEDIATION_REQUESTED, DriftStatus.RECONCILING}
+_DECIDED = {DriftStatus.ACCEPTED, DriftStatus.IGNORED}
 
 
 def _matches(obj: Any, filters: dict[str, Any]) -> bool:
@@ -46,6 +47,12 @@ class MemoryDriftRepository:
     def find_by_fingerprint(self, fingerprint: str) -> Optional[DriftEvent]:
         for e in self._items.values():
             if e.fingerprint == fingerprint and e.status in _ACTIVE:
+                return e
+        return None
+
+    def find_decided(self, fingerprint: str) -> Optional[DriftEvent]:
+        for e in self._items.values():
+            if e.fingerprint == fingerprint and e.status in _DECIDED:
                 return e
         return None
 

@@ -18,6 +18,7 @@ from app.domain.models import (
 
 _ACTIVE = {DriftStatus.OPEN.value, DriftStatus.ACKNOWLEDGED.value,
            DriftStatus.REMEDIATION_REQUESTED.value, DriftStatus.RECONCILING.value}
+_DECIDED = {DriftStatus.ACCEPTED.value, DriftStatus.IGNORED.value}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS drifts (
@@ -108,6 +109,12 @@ class SqliteDriftRepository(_SqliteStore):
     def find_by_fingerprint(self, fingerprint: str) -> Optional[DriftEvent]:
         for e in self._rows("fingerprint = ?", (fingerprint,)):
             if e.status.value in _ACTIVE:
+                return e
+        return None
+
+    def find_decided(self, fingerprint: str) -> Optional[DriftEvent]:
+        for e in self._rows("fingerprint = ?", (fingerprint,)):
+            if e.status.value in _DECIDED:
                 return e
         return None
 

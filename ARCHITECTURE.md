@@ -61,6 +61,8 @@ sequenceDiagram
         API->>API: attribute diff → fingerprint
         alt fingerprint matches active event
             API->>DB: last_seen_at++, scan_count++ (no new incident)
+        else fingerprint matches accepted / ignored event
+            API->>DB: last_seen_at++, scan_count++ (decision kept)
         else fingerprint differs on same resource
             API->>DB: old event → SUPERSEDED
             API->>API: continue as new drift ↓
@@ -101,8 +103,10 @@ stateDiagram-v2
     Active --> IGNORED : ignore
     note right of Active
         RECONCILING is declared but reserved.
-        Terminal states are immutable —
+        Terminal statuses never change —
         any action on them returns 409.
+        ACCEPTED / IGNORED also absorb later
+        sightings of the same fingerprint.
     end note
 ```
 

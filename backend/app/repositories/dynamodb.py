@@ -25,6 +25,7 @@ from app.domain.models import (
 
 _ACTIVE = {DriftStatus.OPEN.value, DriftStatus.ACKNOWLEDGED.value,
            DriftStatus.REMEDIATION_REQUESTED.value, DriftStatus.RECONCILING.value}
+_DECIDED = {DriftStatus.ACCEPTED.value, DriftStatus.IGNORED.value}
 
 
 def _to_ddb(value: Any) -> Any:
@@ -119,13 +120,19 @@ class DynamoDriftRepository:
         return DriftEvent.model_validate(_from_ddb(item)) if item else None
 
     def find_by_fingerprint(self, fingerprint: str) -> Optional[DriftEvent]:
+        return self._find(fingerprint, _ACTIVE)
+
+    def find_decided(self, fingerprint: str) -> Optional[DriftEvent]:
+        return self._find(fingerprint, _DECIDED)
+
+    def _find(self, fingerprint: str, statuses: set[str]) -> Optional[DriftEvent]:
         resp = self._t.query(
             IndexName="fingerprint-index",
             KeyConditionExpression=Key("fingerprint").eq(fingerprint),
         )
         for item in resp.get("Items", []):
             e = DriftEvent.model_validate(_from_ddb(item))
-            if e.status.value in _ACTIVE:
+            if e.status.value in statuses:
                 return e
         return None
 
