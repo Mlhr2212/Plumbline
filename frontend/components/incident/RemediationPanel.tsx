@@ -35,7 +35,7 @@ export default function RemediationPanel({
       const res = await fetch(`/api/drifts/${drift.id}/reconcile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy: "terraform_desired_state" }),
+        body: JSON.stringify({ strategy: "RESTORE_DESIRED" }),
       });
       const data = (await res.json().catch(() => ({}))) as Record<
         string,
@@ -44,7 +44,7 @@ export default function RemediationPanel({
       if (res.ok) {
         setResult({
           ok: true,
-          text: `Reconciliation proposed — ${String(data.strategy ?? "terraform_desired_state")}. A human reviews it before anything applies.`,
+          text: "Reconciliation proposed. A human reviews it before anything applies.",
           pr: (data.pr_url as string) ?? null,
         });
         setConfirming(false);
@@ -206,7 +206,7 @@ export default function RemediationPanel({
           {!signedIn ? (
             <Link
               href={`/login?next=/drifts/${drift.id}`}
-              className="block w-full rounded-md bg-accent px-3 py-2 text-center text-[12px] font-medium text-white transition-colors hover:bg-accent/90"
+              className="btn btn-primary w-full"
             >
               Sign in to request reconciliation
             </Link>
